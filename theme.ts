@@ -40,7 +40,7 @@ export interface ThemeColors {
   focusRing: string
   hoverShadow: string
   panel: string
-  particleHues?: { hue: [number, number]; sat: [number, number] }[];
+  particleHues?: { hue: [number, number]; sat: [number, number]; light?: [number, number] }[];
 
   // typography
   fontFamily: string
@@ -308,7 +308,13 @@ export const themes: Record<Theme, ThemeColors> = {
       sparkle: '#2C2C2E',
     },
     particleHues: [
-      { hue: [0, 0], sat: [0, 0] },   // mono: no hue, all value
+      // mono: no hue - the shade spread IS the palette (Frank 2026-12-08:
+      // black/white/different shades of grey, not just all grey/black)
+      { hue: [0, 0], sat: [0, 0], light: [4, 12] },    // black
+      { hue: [0, 0], sat: [0, 0], light: [22, 32] },   // charcoal
+      { hue: [0, 0], sat: [0, 0], light: [45, 55] },   // mid grey
+      { hue: [0, 0], sat: [0, 0], light: [68, 78] },   // silver
+      { hue: [0, 0], sat: [0, 0], light: [88, 96] },   // near white
     ],
     fontFamily: SOURCESANS3,
     fontFamilyHeading: SOURCESANS3,
