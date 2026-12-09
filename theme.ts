@@ -167,7 +167,7 @@ function make(t: ThemeSpec): ThemeColors {
     error: '#c4453c',
     disabledOpacity: 0.45,
     focusRing: `0 0 0 2px ${hexA(p.bg, 0.9)}, 0 0 0 5px ${p.sparkle}, 0 0 18px ${hexA(p.sparkle, 0.55)}`,
-    hoverShadow: `0 0 20px ${hexA(p.sparkle, 0.55)}`,
+    hoverShadow: `0 0 16px ${hexA(p.sparkle, 0.33)}`,
     particleHues: t.particleHues,
     // typography
     fontFamily: body,

@@ -28,9 +28,9 @@
      Fill = accent, glow = sparkle, alarm = red. Themes redirect --theme-wash. */
   --theme-wash: var(--theme-accent);
   --theme-halo: color-mix(in srgb, var(--theme-sparkle) 75%, transparent);
-  --theme-role-primary-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 85%, #fff) 0%, var(--theme-accent) 52%, color-mix(in srgb, var(--theme-accent) 72%, var(--theme-accent-2)) 100%);
-  --theme-role-primary-shadow: inset 0 1px 0 #ffffff30, inset 0 -1px 0 #0002, 0 1px 2px #0004, 0 4px 12px -6px var(--theme-halo);
-  --theme-role-primary-pressed: inset 0 1px 0 #ffffff1e, inset 0 -1px 0 #0001, 0 0 2px #0003, 0 2px 6px -6px var(--theme-halo);
+  --theme-role-primary-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 94%, #fff) 0%, var(--theme-accent) 52%, color-mix(in srgb, var(--theme-accent) 90%, var(--theme-accent-2)) 100%);
+  --theme-role-primary-shadow: inset 0 1px 0 #ffffff10, inset 0 -1px 0 #0001, 0 1px 2px #0003, 0 3px 10px -4px color-mix(in srgb, var(--theme-halo) 60%, transparent);
+  --theme-role-primary-pressed: inset 0 1px 0 #ffffff0c, inset 0 -1px 0 #0001, 0 0 2px #0003, 0 1px 4px -3px color-mix(in srgb, var(--theme-halo) 60%, transparent);
   --theme-role-quiet-bg: color-mix(in srgb, var(--theme-wash) 14%, transparent);
   --theme-role-quiet-bg-hover: color-mix(in srgb, var(--theme-wash) 20%, transparent);
   --theme-role-quiet-border: color-mix(in srgb, var(--theme-wash) 32%, transparent);
@@ -177,16 +177,16 @@ body {
 [data-theme='wood'] {
   --theme-hover-brightness: 1.09;
   --theme-hover-saturate: 1.11;
-  --theme-hover-shadow: 0 0 20px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 18px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
 }
 
 /* night — the verb is neon (accent-2 = the cyberpunk green), never murky */
 [data-theme='night'] {
   --theme-hover-brightness: 1.11;
   --theme-hover-saturate: 1.15;
-  --theme-hover-shadow: 0 0 20px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 18px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
 }
 
 /* bubble — the verb is float (the pink-into-sky gradient layer intact) */
@@ -194,8 +194,8 @@ body {
   --theme-hover-lift: 2px;
   --theme-hover-brightness: 1.03;
   --theme-hover-saturate: 1.08;
-  --theme-hover-shadow: 0 0 20px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 18px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
 }
 
 /* onsen — the verb is mist (sparkle = the steam), ring in moss (readable) */
@@ -203,8 +203,8 @@ body {
 [data-theme='matcha'] {
   --theme-hover-brightness: 1.05;
   --theme-hover-saturate: 1.08;
-  --theme-hover-shadow: 0 0 20px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 18px color-mix(in srgb, var(--theme-sparkle) 55%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
 }
 
 /* motion + state transitions */
@@ -229,8 +229,8 @@ body {
 
 /* press — the dip */
 :where(button, [role='button'], .btn, [data-interactive]):active {
-  transform: scale(0.96);
-  filter: brightness(0.95);
+  transform: scale(0.98);
+  filter: brightness(0.97);
   box-shadow: var(--theme-btn-shadow-pressed, none);
 }
 
