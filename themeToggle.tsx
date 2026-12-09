@@ -77,12 +77,14 @@ export function ThemeToggle() {
               width: r * 2,
               height: r * 2,
               borderRadius: '9999px',
-              // washed, not solid (Frank 2026-11-24: 'a bit too opaque')
-              background: `color-mix(in srgb, ${themes[key].accent} 65%, transparent)`,
+              // washed and BEADED (Frank 2026-12-08: more transparent, the
+              // 3D subtler) - a soft wax bead: a whisper of top light plus
+              // the faintest contact shadow, never a hard drop
+              background: `color-mix(in srgb, ${themes[key].accent} ${active ? 50 : 42}%, transparent)`,
               transform: active ? 'scale(2.2)' : 'scale(1)',
               boxShadow: active
-                ? `0 0 10px ${themes[key].primitives.sparkle}`
-                : '0 1px 2px rgba(0,0,0,0.18)',
+                ? `inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px -2px rgba(0,0,0,0.12), 0 0 8px color-mix(in srgb, ${themes[key].primitives.sparkle} 45%, transparent)`
+                : 'inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 2px rgba(0,0,0,0.10), 0 1px 1px rgba(0,0,0,0.05)',
               transition: move,
               display: 'flex',
               alignItems: 'center',
