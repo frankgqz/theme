@@ -102,3 +102,19 @@ Frank restated all four themes in HSL and identified the pattern: **the colored 
 Theme 4 (onsen) landed verbatim: bg hsl(150,16%,92%) · panel hsl(155,27%,99%) · text hsl(152,12%,15%) · subtext hsl(158,15%,35%) (green family — Frank's note closed) · accent hsl(161,58%,45%) · accent-2 hsl(230,64%,74%) · sparkle hsl(184,70%,67%). The cherry-blossom idea is superseded by this ramp.
 
 Same round: EventPool DUPR badges themed — fetched score = role-quiet (accent family), manual score = role-tint (accent-2 family, replacing hardcoded bg-red-50/text-red-700); provenance distinction kept through two theme colors. Committed across theme/pickleball/gqz; not pushed.
+
+## Part 5 (2026-12-25) — palette v2: the golden-ratio family, and onsen's rebirth as resort
+
+Frank rebuilt all five palettes by system: H rides the golden angle (accent→accent-2 gap = 138°; wood's 85° = 137.5×0.618 — the conjugate gap; sparkle at the 0.382 point of the gap), L steps on the Fibonacci ladder (8/13/22/34/55/68/89), S tuned in contrast order (text→panel first, then both labels, then subtext→panel). The table landed as pasted hexes (the dials' masters; resort bg #F3F6F5 is the one hex not derivable from integer dials — 157/22/96 rounds to #F3F7F5).
+
+| theme | story | accent → accent-2 | sparkle |
+|---|---|---|---|
+| wood | autumn warmth | 36 → 121 (the 85° conjugate gap) | 68 = 0.382 point |
+| night | metal / cyberpunk | 253 → 30 (137°) | 168 (0.618 of the long 223° arc — the sanctioned exception) |
+| bubble | pastel | 215 → 353 (138°) | 268 = 0.382 point |
+| resort | mint/lilac/pool (ex-onsen) | 157 → 295 (138°) | 210 = 0.382 point |
+| onigiri | mono | same-hue value ladder | — |
+
+**Label law (replaces the 2026-11-24 "lighter of text/bg" rule): a filled button's label is a THEME color — argmax contrast among text/bg/panel against the accent fill** (theme.ts `labelOnFill`, mirrored as `--theme-on-accent`). Rationale (Frank): "black is often offtheme" — pure black/white breaks the palette voice. The playground's label pool keeps white/black as reference + last-resort fallback (when no theme color clears 4.5:1 on the fill). Accent labels: wood→bg #191510, night→text #E2E1E5, bubble→text #25354B, resort→text #162C24, onigiri→bg #FFFFFF. Gradient caveat: the accent→accent2 gradient's two ends can disagree on label luminance (wood/night/onigiri split) — worst-end contrast is the honest metric; the pool row shows every candidate per fill.
+
+**Rename: onsen → resort** (palette rebirth — moss/steam story retired). Every key literal migrated: theme.ts type union + map + order, theme.css selectors (alias `[data-theme='onsen']` kept for old cookies), storage.ts VALID_THEMES + LEGACY (matcha+onsen→resort), themeToggle glyph ♨️→🏖️, pickleball layout.tsx LEGACY/VALID/inline script, gqz index.html no-flash map. Also fixed on the way: gqz's no-flash map was missing a comma after the onsen entry (object-literal syntax error — the map silently ran as garbage); wood/onsen radius drift between theme.ts and theme.css (ts wins).

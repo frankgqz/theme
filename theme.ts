@@ -1,4 +1,4 @@
-export type Theme = 'wood' | 'night' | 'bubble' | 'onsen' | 'onigiri'
+export type Theme = 'wood' | 'night' | 'bubble' | 'resort' | 'onigiri'
 
 // ============================================
 // Tier 1 — PRIMITIVES: the only typed colors.
@@ -80,9 +80,9 @@ const SOURCESANS3 = '"Source Sans 3", ui-sans-serif, system-ui, sans-serif'
 export const googleFontsUrl = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fredericka+the+Great&family=Bellota:wght@300;400;700&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=block'
 const SERIF = '"Fraunces", Georgia, "Times New Roman", serif'
 
-// relative luminance (the on-accent label law: a dark fill takes the
-// LIGHTER of text/bg as its label, a light fill the darker — Frank
-// 2026-11-24: ink's dark pill ate the dark label = "fix the we're on button")
+// relative luminance (WCAG, gamma-corrected) — feeds contrast() and the
+// label law: the button label is a THEME color chosen by max contrast
+// (Frank 2026-12-25: black is off-theme; text/bg/panel instead)
 function relLum(color: string): number {
   let r = 0, g = 0, b = 0
   if (color.startsWith('hsl')) {
@@ -102,7 +102,22 @@ function relLum(color: string): number {
     g = parseInt(h.slice(2, 4), 16) / 255
     b = parseInt(h.slice(4, 6), 16) / 255
   }
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+
+// contrast (WCAG) + the label law (Frank 2026-12-25): a filled button's
+// label is a THEME color - text, bg or panel, whichever contrasts the
+// fill hardest. Pure black/white is off-theme (black especially).
+function contrast(a: string, b: string): number {
+  const la = relLum(a), lb = relLum(b)
+  const hi = Math.max(la, lb), lo = Math.min(la, lb)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+function labelOnFill(p: ThemePrimitives): string {
+  const cands = [p.text, p.bg, p.panel]
+  return cands.reduce((best, c) => (contrast(c, p.accent) > contrast(best, p.accent) ? c : best))
 }
 
 function hexA(color: string, alpha: number): string {
@@ -155,9 +170,7 @@ function make(t: ThemeSpec): ThemeColors {
     glow: `radial-gradient(circle, ${hexA(p.sparkle, 0.14)} 0%, transparent 70%)`,
     buttonStart: p.accent,
     buttonEnd: p.accent2,
-    buttonText: relLum(p.accent) < 0.45
-      ? (relLum(p.text) > relLum(p.bg) ? p.text : p.bg)
-      : p.text,
+    buttonText: labelOnFill(p),
     buttonShadow: hexA(p.accent, 0.28),
     buttonShadowPressed: hexA(p.accent2, 0.18),
     // interactive ladder (generic derivations; theme.css carries the voices)
@@ -194,13 +207,13 @@ export const themes: Record<Theme, ThemeColors> = {
   // WOOD — autumn warmth
   wood: make({
     primitives: {
-      bg: '#1a120b',
-      panel: '#241710',
-      text: '#f5e6d3',
-      subtext: '#b8956a',
-      accent: '#e59b4e',
-      accent2: '#8ab264',
-      sparkle: '#f7d268',
+      bg: '#191510',
+      panel: '#25221D',
+      text: '#F6E7D0',
+      subtext: '#C9B392',
+      accent: '#F2A126',
+      accent2: '#19571A',
+      sparkle: '#96AD00',
     },
     particleHues: [
       { hue: [15, 35],  sat: [50, 80] },
@@ -220,13 +233,13 @@ export const themes: Record<Theme, ThemeColors> = {
   // NIGHT — metal / cyberpunk, JetBrains Mono, neon orange + green
   night: make({
     primitives: {
-      bg: '#131316',
-      panel: '#1C1F24',
-      text: '#f1f4f8',
-      subtext: '#959AA3',
-      accent: 'hsl(225, 70%, 48%)',
-      accent2: '#FF6A1F',
-      sparkle: '#2EE66B',
+      bg: '#0A0811',
+      panel: '#1D1A28',
+      text: '#E2E1E5',
+      subtext: '#A7A3B8',
+      accent: '#3C2786',
+      accent2: '#F28C26',
+      sparkle: '#22B497',
     },
     particleHues: [
       { hue: [15, 35], sat: [85, 100] },
@@ -245,13 +258,13 @@ export const themes: Record<Theme, ThemeColors> = {
   // BUBBLE — pastel blue/pink, rainbow particles, rounded
   bubble: make({
     primitives: {
-      bg: '#EAF6FF',
-      panel: '#ffffff',
-      text: '#2E4A6B',
-      subtext: '#7FA8D6',
-      accent: '#8ED0FF',
-      accent2: '#FF7A9E',
-      sparkle: '#C5B6F5',
+      bg: '#EDF3FD',
+      panel: '#FFFFFF',
+      text: '#25354B',
+      subtext: '#004AB3',
+      accent: '#8BB9F8',
+      accent2: '#F88B98',
+      sparkle: '#884DCB',
     },
     particleHues: [
       { hue: [330, 360], sat: [60, 85] },
@@ -268,16 +281,16 @@ export const themes: Record<Theme, ThemeColors> = {
     shadowStrength: 0.12,
   }),
 
-  // ONSEN STONE — wet stone, cedar, moss, steam; Fraunces + DM Sans
-  onsen: make({
+  // RESORT — mint, lilac, pool water (Frank 2026-12-25: onsen retired, renamed resort)
+  resort: make({
     primitives: {
-      bg: 'hsl(150, 16%, 92%)',
-      panel: 'hsl(155, 27%, 99%)',
-      text: 'hsl(152, 12%, 15%)',
-      subtext: 'hsl(158, 15%, 35%)',
-      accent: 'hsl(161, 58%, 45%)',
-      accent2: 'hsl(230, 64%, 74%)',
-      sparkle: 'hsl(184, 70%, 67%)',
+      bg: '#F3F6F5',
+      panel: '#FFFFFF',
+      text: '#162C24',
+      subtext: '#125E41',
+      accent: '#4DCB9B',
+      accent2: '#D381DA',
+      sparkle: '#CAE3FC',
     },
     particleHues: [
       { hue: [80, 130], sat: [8, 22] },   // moss
@@ -300,12 +313,12 @@ export const themes: Record<Theme, ThemeColors> = {
   onigiri: make({
     primitives: {
       bg: '#FFFFFF',
-      panel: '#F5F5F7',
-      text: '#3A3A3C',
-      subtext: '#8E8E93',
-      accent: '#48484A',
-      accent2: '#A1A1A6',
-      sparkle: '#2C2C2E',
+      panel: '#E3E2E4',
+      text: '#212121',
+      subtext: '#39343D',
+      accent: '#5A555E',
+      accent2: '#8D8A8F',
+      sparkle: '#AFA3B8',
     },
     particleHues: [
       // mono: no hue - the shade spread IS the palette (Frank 2026-12-08:
@@ -325,4 +338,4 @@ export const themes: Record<Theme, ThemeColors> = {
   }),
 }
 
-export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'onsen', 'onigiri']
+export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'resort', 'onigiri']
