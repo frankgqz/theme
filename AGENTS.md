@@ -14,9 +14,17 @@ package `@gqz/theme`, lockfile-pinned → update ritual `npm update @gqz/theme`
 - ! Tier 2 in `theme.css`: `--c1..--c7` primitives → `--theme-*` semantics
   derived via `color-mix`, incl. `--theme-accent-soft`/`--theme-accent-strong`
   (the -300 / -700 shade family).
-- Themes: wood 🍂 autumn · night 🌙 metal (JetBrains Mono, sharp 6–8px radius)
-  · bubble 🫧 pastel/rainbow (round 20–24px) · matcha 🍵 Fraunces serif
-  (14–18px). Radius is per-theme mood.
+- ! Themes (2026-12-25 palette v2): wood 🍂 autumn · night 🌙 metal (JetBrains
+  Mono, sharp 6–8px radius) · bubble 🫧 pastel/rainbow (round 20–24px) ·
+  resort 🏖 mint/lilac/pool (Bellota, 12–16px) · onigiri 🍙 mono (Source
+  Sans 3). Radius is per-theme mood. `onsen` is RETIRED — renamed `resort`
+  2026-12-25 (palette rebirth: moss/steam → mint/lilac); legacy cookies map
+  matcha+onsen→resort in every LEGACY map, theme.css keeps alias selectors.
+- ! Label law (2026-12-25): a filled button's label is a THEME color —
+  argmax contrast among text/bg/panel against the accent fill (theme.ts
+  `labelOnFill`, mirrored as `--theme-on-accent`). Pure black/white is
+  off-theme (Frank: "black is often offtheme"); white/black only as
+  last-resort fallback in the playground experiment.
 - Cookie `gqz-theme` (name stable); values renamed dark→night / sky→bubble
   with legacy mapping in `storage.ts` — keep that pattern when renaming again.
 - Fonts (current): JetBrains Mono, Fredericka the Great, Klee One, Shantell
