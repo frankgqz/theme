@@ -39,6 +39,7 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
     root.style.setProperty('--theme-btn-start', colors.buttonStart)
     root.style.setProperty('--theme-btn-end', colors.buttonEnd)
     root.style.setProperty('--theme-on-accent', colors.buttonText)
+    root.style.setProperty('--theme-on-accent-2', colors.buttonText2)
     root.style.setProperty('--theme-btn-shadow', colors.buttonShadow)
     root.style.setProperty('--theme-btn-shadow-pressed', colors.buttonShadowPressed)
     root.style.setProperty('--theme-panel', colors.panel)

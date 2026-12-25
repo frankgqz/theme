@@ -29,6 +29,7 @@ export interface ThemeColors {
   buttonStart: string
   buttonEnd: string
   buttonText: string // the label ON the fill (contrast-derived)
+  buttonText2: string // the label ON the accent-2 fill (same law, per fill)
   buttonShadow: string
   buttonShadowPressed: string
   // Tier 3 — interactive ladder (mirror of theme.css; per-theme voices live in CSS)
@@ -115,9 +116,16 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-function labelOnFill(p: ThemePrimitives): string {
-  const cands = [p.text, p.bg, p.panel]
-  return cands.reduce((best, c) => (contrast(c, p.accent) > contrast(best, p.accent) ? c : best))
+function labelOnFill(p: ThemePrimitives, fill: string): string {
+  // same law as the theme-contrast-playground's labelOn(): theme colors
+  // first (text/bg/panel argmax), white/black only when no theme color
+  // clears 4.5:1 on the fill. One label per fill - accent and accent-2
+  // each get their own (buttonText / buttonText2).
+  const themed = [p.text, p.bg, p.panel]
+  const bestTheme = themed.reduce((best, c) => (contrast(c, fill) > contrast(best, fill) ? c : best))
+  if (contrast(bestTheme, fill) >= 4.5) return bestTheme
+  const all = [...themed, '#FFFFFF', '#000000']
+  return all.reduce((best, c) => (contrast(c, fill) > contrast(best, fill) ? c : best))
 }
 
 function hexA(color: string, alpha: number): string {
@@ -170,7 +178,8 @@ function make(t: ThemeSpec): ThemeColors {
     glow: `radial-gradient(circle, ${hexA(p.sparkle, 0.14)} 0%, transparent 70%)`,
     buttonStart: p.accent,
     buttonEnd: p.accent2,
-    buttonText: labelOnFill(p),
+    buttonText: labelOnFill(p, p.accent),
+    buttonText2: labelOnFill(p, p.accent2),
     buttonShadow: hexA(p.accent, 0.28),
     buttonShadowPressed: hexA(p.accent2, 0.18),
     // interactive ladder (generic derivations; theme.css carries the voices)

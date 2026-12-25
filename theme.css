@@ -53,6 +53,7 @@
   --theme-accent-2: #19571A;
   --theme-sparkle: #96AD00;
   --theme-on-accent: #191510;
+  --theme-on-accent-2: #F6E7D0;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
@@ -77,6 +78,7 @@
   --theme-accent-2: #F28C26;
   --theme-sparkle: #22B497;
   --theme-on-accent: #E2E1E5;
+  --theme-on-accent-2: #0A0811;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
@@ -100,6 +102,7 @@
   --theme-accent-2: #F88B98;
   --theme-sparkle: #884DCB;
   --theme-on-accent: #25354B;
+  --theme-on-accent-2: #25354B;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
@@ -125,6 +128,7 @@
   --theme-accent-2: #D381DA;
   --theme-sparkle: #CAE3FC;
   --theme-on-accent: #162C24;
+  --theme-on-accent-2: #162C24;
   --theme-wash: var(--theme-sparkle); /* resort washes with pool-water shimmer */
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
@@ -280,6 +284,7 @@ body {
   --theme-accent-2: #8D8A8F;
   --theme-sparkle: #AFA3B8;
   --theme-on-accent: #FFFFFF;
+  --theme-on-accent-2: #212121;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
