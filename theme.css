@@ -149,12 +149,12 @@
   --theme-bg: #FFFFFF;
   --theme-panel: #E3E2E4;
   --theme-text: #212121;
-  --theme-subtext: #39343D;
-  --theme-accent: #5A555E;
-  --theme-accent-2: #8D8A8F;
-  --theme-sparkle: #AFA3B8;
-  --theme-on-accent: #FFFFFF;
-  --theme-on-accent-2: #212121;
+  --theme-subtext: #58505E;
+  --theme-accent: #AEACAF;
+  --theme-accent-2: #57525B;
+  --theme-sparkle: #8F7D9B;
+  --theme-on-accent: #212121;
+  --theme-on-accent-2: #FFFFFF;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
