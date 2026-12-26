@@ -41,11 +41,12 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#100D1B', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
     accent: '#65B3A4', accent2: '#F28C26', sparkle: '#3C2786',
   },
-  // bubble — pastel
+  // bubble — pastel (Frank's dial revision 2026-12-26: H215 family,
+  // accent2 pink H353, sparkle vivid violet H264)
   bubble: {
     label: 'bubble — pastel',
-    bg: '#EDF3FD', panel: '#FFFFFF', text: '#25354B', subtext: '#004AB3',
-    accent: '#8BB9F8', accent2: '#F88B98', sparkle: '#884DCB',
+    bg: '#F3F7FC', panel: '#FFFFFF', text: '#233348', subtext: '#445469',
+    accent: '#CADFFC', accent2: '#FAA3AD', sparkle: '#7B35E3',
   },
   // resort — mint & lilac (ex-onsen)
   resort: {

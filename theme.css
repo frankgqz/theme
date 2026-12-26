@@ -95,15 +95,15 @@
 [data-theme='bubble']  {
   /* named primitives — the vocabulary (a name carries the why);
      --c1..--c7 are deprecated position aliases */
-  --theme-bg: #EDF3FD;
+  --theme-bg: #F3F7FC;
   --theme-panel: #FFFFFF;
-  --theme-text: #25354B;
-  --theme-subtext: #004AB3;
-  --theme-accent: #8BB9F8;
-  --theme-accent-2: #F88B98;
-  --theme-sparkle: #884DCB;
-  --theme-on-accent: #25354B;
-  --theme-on-accent-2: #25354B;
+  --theme-text: #233348;
+  --theme-subtext: #445469;
+  --theme-accent: #CADFFC;
+  --theme-accent-2: #FAA3AD;
+  --theme-sparkle: #7B35E3;
+  --theme-on-accent: #233348;
+  --theme-on-accent-2: #233348;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
