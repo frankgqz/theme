@@ -164,15 +164,12 @@ function contrast(a: string, b: string): number {
 }
 
 function labelOnFill(p: ThemePrimitives, fill: string): string {
-  // same law as the theme-contrast-playground's labelOn(): theme colors
-  // first (text/bg/panel argmax), white/black only when no theme color
-  // clears 4.5:1 on the fill. One label per fill - accent and accent-2
-  // each get their own (buttonText / buttonText2).
-  const themed = [p.text, p.bg, p.panel]
-  const bestTheme = themed.reduce((best, c) => (contrast(c, fill) > contrast(best, fill) ? c : best))
-  if (contrast(bestTheme, fill) >= 4.5) return bestTheme
-  const all = [...themed, '#FFFFFF', '#000000']
-  return all.reduce((best, c) => (contrast(c, fill) > contrast(best, fill) ? c : best))
+  // label law v2 (Frank 2026-12-26): the label is ALWAYS text or bg -
+  // argmax contrast against the fill. White/black are gone entirely
+  // ("there should only be text or bg in the button color, not white and
+  // black anymore") - even a sub-4.5 pick stays on-theme. One label per
+  // fill - accent and accent-2 each get their own (buttonText/buttonText2).
+  return contrast(p.text, fill) >= contrast(p.bg, fill) ? p.text : p.bg
 }
 
 // spray voices derived FROM the palette (Frank 2026-12-26: the spray must

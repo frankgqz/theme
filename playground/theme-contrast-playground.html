@@ -526,25 +526,18 @@ function badge(c) {
   return '<span class="badge b-no">' + c.toFixed(2) + " weak</span>";
 }
 
-// label candidates (Frank 2026-12-25): THEME colors first — text / bg /
-// panel — because pure black (and often white) is off-theme. White/black
-// stay in the pool as reference + last-resort fallback when no theme color
-// clears 4.5:1 on the fill. The pool row shows every candidate, so the
-// pick is testable at a glance.
+// label law v2 (Frank 2026-12-26): the label is ALWAYS text or bg -
+// argmax contrast against the fill; white/black are gone entirely
+// ("there should only be text or bg in the button color"). The pool row
+// shows both candidates so the pick is testable at a glance.
 function labelOn(fillHex, d) {
   const fillL = lum(parseHex(fillHex));
   const cands = [
     { name: "text", color: toHex(d.text.h, d.text.s, d.text.l) },
     { name: "bg", color: toHex(d.bg.h, d.bg.s, d.bg.l) },
-    { name: "panel", color: toHex(d.panel.h, d.panel.s, d.panel.l) },
-    { name: "white", color: "#FFFFFF" },
-    { name: "black", color: "#000000" },
   ];
   for (const c of cands) c.c = contrast(lum(parseHex(c.color)), fillL);
-  const themed = cands.slice(0, 3);
-  const bestTheme = themed.reduce((a, b) => (b.c > a.c ? b : a));
-  const bestAll = cands.reduce((a, b) => (b.c > a.c ? b : a));
-  const pick = bestTheme.c >= 4.5 ? bestTheme : bestAll;
+  const pick = cands.reduce((a, b) => (b.c > a.c ? b : a));
   const pool = cands.map(c => c.name + " " + c.c.toFixed(2)).join(" · ");
   return { name: pick.name, color: pick.color, c: pick.c, pool: pool };
 }
