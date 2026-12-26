@@ -41,12 +41,13 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#0A0811', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
     accent: '#351C92', accent2: '#E3780D', sparkle: '#4DCBB2',
   },
-  // bubble — pastel (Frank's dial revision 2026-12-26: H215 family,
-  // accent2 pink H353, sparkle vivid violet H264)
+  // bubble — pastel (Frank's dial revisions 2026-12-26: H215 family,
+  // accent2 pink H353, sparkle vivid violet H264; buttons darkened
+  // L89→76 — the pale fills were invisible against the bg on gqz.app)
   bubble: {
     label: 'bubble — pastel',
     bg: '#F3F7FC', panel: '#FFFFFF', text: '#233348', subtext: '#445469',
-    accent: '#CADFFC', accent2: '#FAA3AD', sparkle: '#7B35E3',
+    accent: '#8BB9F8', accent2: '#F98B98', sparkle: '#7B35E3',
   },
   // hotsprings — spring green, periwinkle & salmon (Frank 2026-12-26:
   // renamed from resort + palette revision; sparkle moved green -> orchid
