@@ -40,8 +40,10 @@
   --theme-role-tint-border: color-mix(in srgb, var(--theme-wash) 45%, transparent);
 }
 
-/* ---- Tier 1 — primitives per theme ---- */
-
+/* ---- Tier 1 — primitives per theme (gen:begin/end fenced — edit PALETTES
+   in theme.ts, then `node tools/gen.mirrors.mjs`; hand-edits here get
+   overwritten) ---- */
+/* gen:begin */
 :root  {
   /* named primitives — the vocabulary (a name carries the why);
      --c1..--c7 are deprecated position aliases */
@@ -61,7 +63,6 @@
   --c5: var(--theme-accent);
   --c6: var(--theme-accent-2);
   --c7: var(--theme-sparkle);
-  /* wood (default) */
   --theme-radius-button: 10px;
   --theme-radius-card: 14px;
   --theme-radius-input: 6px;
@@ -142,7 +143,30 @@
   --theme-radius-input: 6px;
 }
 
-
+[data-theme='onigiri'], [data-theme='ink']  {  /* ink = the legacy alias */
+  /* named primitives — the vocabulary (a name carries the why);
+     --c1..--c7 are deprecated position aliases */
+  --theme-bg: #FFFFFF;
+  --theme-panel: #E3E2E4;
+  --theme-text: #212121;
+  --theme-subtext: #39343D;
+  --theme-accent: #5A555E;
+  --theme-accent-2: #8D8A8F;
+  --theme-sparkle: #AFA3B8;
+  --theme-on-accent: #FFFFFF;
+  --theme-on-accent-2: #212121;
+  --c1: var(--theme-bg);
+  --c2: var(--theme-panel);
+  --c3: var(--theme-text);
+  --c4: var(--theme-subtext);
+  --c5: var(--theme-accent);
+  --c6: var(--theme-accent-2);
+  --c7: var(--theme-sparkle);
+  --theme-radius-button: 12px;
+  --theme-radius-card: 16px;
+  --theme-radius-input: 8px;
+}
+/* gen:end */
 
 @keyframes theme-icon-spin {
   from { transform: rotate(0deg) scale(0.5); opacity: 0; }
@@ -274,28 +298,6 @@ body {
   }
 }
 
-/* INK — black & white (the serious one); mirrors theme.ts primitives */
-[data-theme='onigiri'], [data-theme='ink'] {  /* ink = the legacy alias */
-  --theme-bg: #FFFFFF;
-  --theme-panel: #E3E2E4;
-  --theme-text: #212121;
-  --theme-subtext: #39343D;
-  --theme-accent: #5A555E;
-  --theme-accent-2: #8D8A8F;
-  --theme-sparkle: #AFA3B8;
-  --theme-on-accent: #FFFFFF;
-  --theme-on-accent-2: #212121;
-  --c1: var(--theme-bg);
-  --c2: var(--theme-panel);
-  --c3: var(--theme-text);
-  --c4: var(--theme-subtext);
-  --c5: var(--theme-accent);
-  --c6: var(--theme-accent-2);
-  --c7: var(--theme-sparkle);
-  --theme-radius-button: 12px;
-  --theme-radius-card: 16px;
-  --theme-radius-input: 8px;
-}
 
 /* The late-arrival layer (2026-12-08): these vars landed ONLY in the
    provider's post-hydration effect - so the page painted in the fallback

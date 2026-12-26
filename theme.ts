@@ -16,6 +16,50 @@ export interface ThemePrimitives {
 }
 
 // ============================================
+// PALETTES — the only place a color is typed.
+// One stanza per theme = the whole palette.
+// Edit here, then run:  node tools/gen.mirrors.mjs
+// (rewrites theme.css blocks, gqz's pre-paint map,
+//  and the playground seeds from these values)
+// ============================================
+export interface Palette extends ThemePrimitives {
+  label: string // playground picker label
+}
+
+export const PALETTES: Record<Theme, Palette> = {
+  // wood — autumn warmth
+  wood: {
+    label: 'wood — autumn warmth',
+    bg: '#191510', panel: '#25221D', text: '#F6E7D0', subtext: '#C9B392',
+    accent: '#F2A126', accent2: '#19571A', sparkle: '#96AD00',
+  },
+  // night — metal / cyberpunk
+  night: {
+    label: 'night — metal / cyberpunk',
+    bg: '#100D1B', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
+    accent: '#F28C26', accent2: '#65B3A4', sparkle: '#3C2786',
+  },
+  // bubble — pastel
+  bubble: {
+    label: 'bubble — pastel',
+    bg: '#EDF3FD', panel: '#FFFFFF', text: '#25354B', subtext: '#004AB3',
+    accent: '#8BB9F8', accent2: '#F88B98', sparkle: '#884DCB',
+  },
+  // resort — mint & lilac (ex-onsen)
+  resort: {
+    label: 'resort — mint & lilac (ex-onsen)',
+    bg: '#F3F6F5', panel: '#FFFFFF', text: '#162C24', subtext: '#125E41',
+    accent: '#4DCB9B', accent2: '#D381DA', sparkle: '#CAE3FC',
+  },
+  // onigiri — mono
+  onigiri: {
+    label: 'onigiri — mono',
+    bg: '#FFFFFF', panel: '#E3E2E4', text: '#212121', subtext: '#39343D',
+    accent: '#5A555E', accent2: '#8D8A8F', sparkle: '#AFA3B8',
+  },
+}
+
+// ============================================
 // Tier 2 — SEMANTIC (derived; same for all themes)
 // ============================================
 export interface ThemeColors {
@@ -215,15 +259,7 @@ function make(t: ThemeSpec): ThemeColors {
 export const themes: Record<Theme, ThemeColors> = {
   // WOOD — autumn warmth
   wood: make({
-    primitives: {
-      bg: '#191510',
-      panel: '#25221D',
-      text: '#F6E7D0',
-      subtext: '#C9B392',
-      accent: '#F2A126',
-      accent2: '#19571A',
-      sparkle: '#96AD00',
-    },
+    primitives: PALETTES.wood,
     particleHues: [
       { hue: [15, 35],  sat: [50, 80] },
       { hue: [25, 45],  sat: [70, 90] },
@@ -241,15 +277,7 @@ export const themes: Record<Theme, ThemeColors> = {
 
   // NIGHT — metal / cyberpunk, JetBrains Mono, neon orange + green
   night: make({
-    primitives: {
-      bg: '#100D1B',
-      panel: '#1D1A28',
-      text: '#E2E1E5',
-      subtext: '#A7A3B8',
-      accent: '#F28C26',
-      accent2: '#65B3A4',
-      sparkle: '#3C2786',
-    },
+    primitives: PALETTES.night,
     particleHues: [
       { hue: [15, 35], sat: [85, 100] },
       { hue: [120, 150], sat: [75, 95] },
@@ -266,15 +294,7 @@ export const themes: Record<Theme, ThemeColors> = {
 
   // BUBBLE — pastel blue/pink, rainbow particles, rounded
   bubble: make({
-    primitives: {
-      bg: '#EDF3FD',
-      panel: '#FFFFFF',
-      text: '#25354B',
-      subtext: '#004AB3',
-      accent: '#8BB9F8',
-      accent2: '#F88B98',
-      sparkle: '#884DCB',
-    },
+    primitives: PALETTES.bubble,
     particleHues: [
       { hue: [330, 360], sat: [60, 85] },
       { hue: [0, 40], sat: [65, 90] },
@@ -292,15 +312,7 @@ export const themes: Record<Theme, ThemeColors> = {
 
   // RESORT — mint, lilac, pool water (Frank 2026-12-25: onsen retired, renamed resort)
   resort: make({
-    primitives: {
-      bg: '#F3F6F5',
-      panel: '#FFFFFF',
-      text: '#162C24',
-      subtext: '#125E41',
-      accent: '#4DCB9B',
-      accent2: '#D381DA',
-      sparkle: '#CAE3FC',
-    },
+    primitives: PALETTES.resort,
     particleHues: [
       { hue: [80, 130], sat: [8, 22] },   // moss
       { hue: [20, 40],  sat: [18, 38] },  // cedar
@@ -320,15 +332,7 @@ export const themes: Record<Theme, ThemeColors> = {
   // burns black against the white. Source Sans 3 (Frank's pick 2026-11-24;
   // was Libre Franklin "for now" — swapping = one edit here + the URL).
   onigiri: make({
-    primitives: {
-      bg: '#FFFFFF',
-      panel: '#E3E2E4',
-      text: '#212121',
-      subtext: '#39343D',
-      accent: '#5A555E',
-      accent2: '#8D8A8F',
-      sparkle: '#AFA3B8',
-    },
+    primitives: PALETTES.onigiri,
     particleHues: [
       // mono: no hue - the shade spread IS the palette (Frank 2026-12-08:
       // black/white/different shades of grey, not just all grey/black)

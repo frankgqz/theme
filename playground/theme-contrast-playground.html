@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>theme repo — contrast playground</title>
+<style>
+  body {
+    background: var(--card, #14141a);
+    color: var(--foreground, #e8e8ea);
+    font-family: inherit;
+    margin: 0;
+    padding: 18px;
+    font-variant-numeric: tabular-nums;
+    width: 820px;
+  }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--muted-foreground, #9a9aa2); font-size: 11px; margin: 0 0 12px; }
+  .row-pick { margin: 0 0 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  button, select {
+    background: var(--background, #1c1c24); color: var(--foreground, #e8e8ea);
+    border: 1px solid var(--border, #3a3a44); border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent, #6a6aee); }
+  table { border-collapse: collapse; width: 100%; font-size: 11px; }
+  th { text-align: left; color: var(--muted-foreground, #9a9aa2); font-weight: normal;
+       border-bottom: 1px solid var(--border, #3a3a44); padding: 3px 6px; }
+  td { padding: 3px 6px; border-bottom: 1px solid var(--border, #2a2a32); }
+  tr.focus-row td { background: rgba(120, 130, 255, 0.10); }
+  .role { cursor: pointer; white-space: nowrap; }
+  .sw { width: 26px; height: 16px; border-radius: 4px; border: 1px solid var(--border, #3a3a44); }
+  input[type=number] {
+    width: 58px; background: transparent; color: inherit; font-size: 11px;
+    border: 1px solid var(--border, #3a3a44); border-radius: 4px; padding: 2px 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  input.hex {
+    width: 74px; background: transparent; color: inherit; font-size: 11px;
+    border: 1px solid var(--border, #3a3a44); border-radius: 4px; padding: 2px 4px;
+  }
+  .badge { padding: 1px 7px; border-radius: 9px; font-size: 10px; white-space: nowrap; }
+  .b-aaa { background: #14532d; color: #bbf7d0; }
+  .b-aa  { background: #1e3a5f; color: #bfdbfe; }
+  .b-lg  { background: #713f12; color: #fde68a; }
+  .b-no  { background: #7f1d1d; color: #fecaca; }
+  .mini { color: var(--muted-foreground, #9a9aa2); font-size: 10px; white-space: nowrap; }
+  .chain {
+    margin: 12px 0; padding: 10px 12px; font-size: 11px; line-height: 1.9;
+    border: 1px solid var(--border, #3a3a44); border-radius: 8px;
+    background: var(--background, #1a1a22);
+  }
+  .chain b { color: var(--accent, #8a8af0); font-weight: 600; }
+  .preview { display: flex; gap: 14px; margin: 14px 0 6px; align-items: flex-start; }
+  .mock { width: 388px; border-radius: 10px; padding: 14px; border: 1px solid var(--border, #3a3a44); }
+  .mock .card { border-radius: 10px; padding: 12px; }
+  .mock .t { font-size: 12px; margin: 0 0 4px; }
+  .mock .s { font-size: 10px; margin: 0 0 10px; }
+  .mock .btnrow { display: flex; gap: 8px; align-items: center; }
+  .mock .btn {
+    border-radius: 999px; padding: 5px 14px; font-size: 11px; cursor: pointer;
+    transition: box-shadow 120ms ease;
+  }
+  .mock .chip {
+    border-radius: 999px; padding: 5px 12px; font-size: 11px; cursor: pointer;
+    transition: box-shadow 120ms ease;
+  }
+  .mock .btn:hover, .mock .chip:hover {
+    box-shadow: 0 0 8px var(--glow, transparent);
+  }
+  .mock .btn.sel, .mock .chip.sel {
+    box-shadow: 0 0 14px var(--glow, transparent);
+    outline: 1px solid var(--glow, transparent);
+  }
+  .mock .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .mock .tag { font-size: 10px; color: var(--muted-foreground, #9a9aa2); margin: 0 0 6px; }
+  .pairs { margin-top: 12px; border-top: 1px solid var(--border, #3a3a44); padding-top: 8px; }
+  .pairs table { width: 100%; font-size: 10px; }
+  .pairs td { padding: 2px 4px; border-bottom: 0; }
+  .pairs .k { color: var(--muted-foreground, #9a9aa2); white-space: nowrap; }
+  .pairs .lab { text-align: right; white-space: nowrap; }
+  .section-label {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted-foreground, #9a9aa2); margin: 16px 0 6px;
+  }
+  .foot { color: var(--muted-foreground, #9a9aa2); font-size: 10px; margin-top: 10px; line-height: 1.7; }
+  code { font-size: 10px; color: var(--muted-foreground, #9a9aa2); }
+</style>
+</head>
+<body>
+<h1>theme repo — contrast playground</h1>
+<p class="sub">craft/theme theme.ts primitives · HSL dial → weighted luminance → contrast out (the pioka sheet's chain) · click a row for the math · palette B starts as a copy of A, follows palette swaps, and feeds the second output panel</p>
+
+<div class="row-pick">
+  <select id="palPick"></select>
+  <button id="resetBtn">reset A ← theme.ts</button>
+  <button id="syncBtn">B ← A copy</button>
+  <button id="copyBtn">copy A+B as TSV (sheet-ready)</button>
+  <span class="mini" id="copyNote"></span>
+</div>
+
+<div class="section-label">palette A — the seed</div>
+<table id="grid">
+  <thead><tr>
+    <th>role</th><th></th><th>H</th><th>S</th><th>L</th><th>hex</th>
+    <th>vs bg</th><th>vs panel</th><th>vs black</th><th>vs white</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<div class="preview">
+  <div class="mock" id="mockA_wrap">
+    <p class="tag">A — seed</p>
+    <div class="card" id="mockA_card">
+      <p class="t" id="mockA_text">text on panel — body copy</p>
+      <p class="s" id="mockA_sub">subtext / borders derive from this</p>
+      <div class="btnrow">
+        <span class="btn" id="mockA_btn">accent</span>
+        <span class="chip" id="mockA_chip">accent2</span>
+        <span class="dot" id="mockA_dot"></span>
+      </div>
+    </div>
+    <div class="pairs" id="mockA_pairs"></div>
+  </div>
+  <div class="mock" id="mockB_wrap">
+    <p class="tag">B — variant</p>
+    <div class="card" id="mockB_card">
+      <p class="t" id="mockB_text">text on panel — body copy</p>
+      <p class="s" id="mockB_sub">subtext / borders derive from this</p>
+      <div class="btnrow">
+        <span class="btn" id="mockB_btn">accent</span>
+        <span class="chip" id="mockB_chip">accent2</span>
+        <span class="dot" id="mockB_dot"></span>
+      </div>
+    </div>
+    <div class="pairs" id="mockB_pairs"></div>
+  </div>
+</div>
+
+<div class="section-label">palette B — your variant (drives the second output panel)</div>
+<div class="row-pick">
+  <button id="saveBBtn">save B for this palette</button>
+  <span class="mini" id="saveBNote"></span>
+</div>
+<table id="grid2">
+  <thead><tr>
+    <th>role</th><th></th><th>H</th><th>S</th><th>L</th><th>hex</th>
+    <th>vs bg</th><th>vs panel</th><th>vs black</th><th>vs white</th>
+  </tr></thead>
+  <tbody id="rows2"></tbody>
+</table>
+
+<div class="chain" id="chain"></div>
+
+<p class="foot">
+gamma: c&le;0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4 &nbsp;·&nbsp;
+luminance = 0.2126&gamma;R + 0.7152&gamma;G + 0.0722&gamma;B &nbsp;·&nbsp;
+contrast = (L1+.05)/(L2+.05)<br>
+badges: &ge;7 AAA · 4.5&ndash;7 AA · 3&ndash;4.5 large-text only · <3 weak &nbsp;·&nbsp;
+button labels auto-pick white/black per surface (max contrast) — theme text keeps its day job on panel/bg ·
+sparkle = the glow role: hover previews it, click holds it<br>
+vs bg = the theme's own ground (the practical column for text roles) · B autosaves as draft per browser ·
+save B pins B per palette (comes back after swaps & reloads)
+</p>
+
+<script>
+"use strict";
+// ---------- color math (the sheet's chain, verified 2026-12-16) ----------
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360 / 360; s /= 100; l /= 100;
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => {
+    t = ((t % 1) + 1) % 1;
+    if (t < 1/6) return p + (q - p) * 6 * t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1/3), f(h), f(h - 1/3)];
+}
+function rgbToHsl(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l * 100];
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let h;
+  if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (mx === g) h = ((b - r) / d + 2) / 6;
+  else h = ((r - g) / d + 4) / 6;
+  return [h * 360, s * 100, l * 100];
+}
+function toHex(h, s, l) {
+  return "#" + hslToRgb(h, s, l).map(c =>
+    Math.round(c * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function parseHex(hex) {
+  let m = String(hex).trim();
+  if (m.charAt(0) === "#") m = m.slice(1);
+  if (m.length === 3) m = m.charAt(0) + m.charAt(0) + m.charAt(1) + m.charAt(1) + m.charAt(2) + m.charAt(2);
+  const ok = "0123456789abcdefABCDEF";
+  if (m.length !== 6) return null;
+  for (let i = 0; i < 6; i++) if (ok.indexOf(m.charAt(i)) < 0) return null;
+  return [parseInt(m.slice(0,2),16)/255, parseInt(m.slice(2,4),16)/255, parseInt(m.slice(4,6),16)/255];
+}
+function parseHslLiteral(v) {
+  v = String(v).trim();
+  if (v.slice(0, 4) !== "hsl(") return null;
+  const inner = v.slice(4, v.lastIndexOf(")")).split(",");
+  return [parseFloat(inner[0]), parseFloat(inner[1]), parseFloat(inner[2])];
+}
+const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+function lum(rgb) {
+  return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
+}
+function contrast(l1, l2) {
+  const a = Math.max(l1, l2), b = Math.min(l1, l2);
+  return (a + 0.05) / (b + 0.05);
+}
+// ---------- seed data: craft/theme theme.ts primitives ----------
+// gen:begin
+const PALETTES = {
+  wood: { label: "wood — autumn warmth", colors: {
+    bg: "#191510", panel: "#25221D", text: "#F6E7D0", subtext: "#C9B392",
+    accent: "#F2A126", accent2: "#19571A", sparkle: "#96AD00" } },
+  night: { label: "night — metal / cyberpunk", colors: {
+    bg: "#100D1B", panel: "#1D1A28", text: "#E2E1E5", subtext: "#A7A3B8",
+    accent: "#F28C26", accent2: "#65B3A4", sparkle: "#3C2786" } },
+  bubble: { label: "bubble — pastel", colors: {
+    bg: "#EDF3FD", panel: "#FFFFFF", text: "#25354B", subtext: "#004AB3",
+    accent: "#8BB9F8", accent2: "#F88B98", sparkle: "#884DCB" } },
+  resort: { label: "resort — mint & lilac (ex-onsen)", colors: {
+    bg: "#F3F6F5", panel: "#FFFFFF", text: "#162C24", subtext: "#125E41",
+    accent: "#4DCB9B", accent2: "#D381DA", sparkle: "#CAE3FC" } },
+  onigiri: { label: "onigiri — mono", colors: {
+    bg: "#FFFFFF", panel: "#E3E2E4", text: "#212121", subtext: "#39343D",
+    accent: "#5A555E", accent2: "#8D8A8F", sparkle: "#AFA3B8" } },
+};
+// gen:end
+
+const ROLES = ["bg", "panel", "text", "subtext", "accent", "accent2", "sparkle"];
+
+function seed(pal) {
+  const out = {};
+  for (const r of ROLES) {
+    const v = PALETTES[pal].colors[r];
+    let rgb;
+    const hsl = parseHslLiteral(v);
+    if (hsl) rgb = hslToRgb(hsl[0], hsl[1], hsl[2]);
+    else rgb = parseHex(v);
+    const hh = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    out[r] = { h: Math.round(hh[0]), s: Math.round(hh[1]), l: Math.round(hh[2]) };
+  }
+  return out;
+}
+function cloneData(d) {
+  const out = {};
+  for (const r of ROLES) out[r] = { h: d[r].h, s: d[r].s, l: d[r].l };
+  return out;
+}
+
+let cur = "wood";
+let dataA = seed("wood");
+let dataB = cloneData(dataA);
+let focus = { role: "text", side: "a" };
+const TAB = String.fromCharCode(9), NL = String.fromCharCode(10);
+
+function badge(c) {
+  if (c >= 7) return '<span class="badge b-aaa">' + c.toFixed(2) + " AAA</span>";
+  if (c >= 4.5) return '<span class="badge b-aa">' + c.toFixed(2) + " AA</span>";
+  if (c >= 3) return '<span class="badge b-lg">' + c.toFixed(2) + " large</span>";
+  return '<span class="badge b-no">' + c.toFixed(2) + " weak</span>";
+}
+
+// label candidates (Frank 2026-12-25): THEME colors first — text / bg /
+// panel — because pure black (and often white) is off-theme. White/black
+// stay in the pool as reference + last-resort fallback when no theme color
+// clears 4.5:1 on the fill. The pool row shows every candidate, so the
+// pick is testable at a glance.
+function labelOn(fillHex, d) {
+  const fillL = lum(parseHex(fillHex));
+  const cands = [
+    { name: "text", color: toHex(d.text.h, d.text.s, d.text.l) },
+    { name: "bg", color: toHex(d.bg.h, d.bg.s, d.bg.l) },
+    { name: "panel", color: toHex(d.panel.h, d.panel.s, d.panel.l) },
+    { name: "white", color: "#FFFFFF" },
+    { name: "black", color: "#000000" },
+  ];
+  for (const c of cands) c.c = contrast(lum(parseHex(c.color)), fillL);
+  const themed = cands.slice(0, 3);
+  const bestTheme = themed.reduce((a, b) => (b.c > a.c ? b : a));
+  const bestAll = cands.reduce((a, b) => (b.c > a.c ? b : a));
+  const pick = bestTheme.c >= 4.5 ? bestTheme : bestAll;
+  const pool = cands.map(c => c.name + " " + c.c.toFixed(2)).join(" · ");
+  return { name: pick.name, color: pick.color, c: pick.c, pool: pool };
+}
+
+// resolve the live palette object at EVENT time (palettes get reassigned
+// on swap/reset — binding the object would go stale)
+function getD(side) { return side === "b" ? dataB : dataA; }
+
+function buildRows(tbId, side) {
+  const tb = document.getElementById(tbId);
+  tb.innerHTML = "";
+  for (const r of ROLES) {
+    const tr = document.createElement("tr");
+    tr.dataset.role = r;
+    tr.innerHTML =
+      '<td class="role">' + r + '</td>' +
+      '<td><div class="sw"></div></td>' +
+      '<td><input type="number" class="s-h" min="0" max="359" step="1"></td>' +
+      '<td><input type="number" class="s-s" min="0" max="100" step="1"></td>' +
+      '<td><input type="number" class="s-l" min="0" max="100" step="1"></td>' +
+      '<td><input class="hex" spellcheck="false"></td>' +
+      '<td class="vsbg"></td><td class="spanel"></td>' +
+      '<td class="mini vsk"></td><td class="mini vsw"></td>';
+    tb.appendChild(tr);
+    tr.querySelector(".role").onclick = () => { focus = { role: r, side: side }; render(); };
+    for (const pair of [["s-h","h"],["s-s","s"],["s-l","l"]]) {
+      tr.querySelector("." + pair[0]).addEventListener("input", e => {
+        const v = parseFloat(e.target.value);
+        if (!isFinite(v)) return;
+        getD(side)[r][pair[1]] = v;
+        focus = { role: r, side: side };
+        render();
+      });
+    }
+    tr.querySelector(".hex").addEventListener("change", e => {
+      const rgb = parseHex(e.target.value);
+      const d = getD(side);
+      if (!rgb) { e.target.value = toHex(d[r].h, d[r].s, d[r].l); return; }
+      const hh = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+      d[r] = { h: Math.round(hh[0]), s: Math.round(hh[1]), l: Math.round(hh[2]) };
+      focus = { role: r, side: side };
+      render();
+    });
+  }
+}
+
+function renderTable(tbId, d) {
+  const bgL = lum(hslToRgb(d.bg.h, d.bg.s, d.bg.l));
+  const panelL = lum(hslToRgb(d.panel.h, d.panel.s, d.panel.l));
+  for (const r of ROLES) {
+    const cell = d[r];
+    const rgb = hslToRgb(cell.h, cell.s, cell.l);
+    const L = lum(rgb), hex = toHex(cell.h, cell.s, cell.l);
+    const tr = document.querySelector("#" + tbId + " tr[data-role=" + r + "]");
+    tr.classList.toggle("focus-row", focus.role === r);
+    tr.querySelector(".sw").style.background = hex;
+    for (const pair of [["s-h","h"],["s-s","s"],["s-l","l"]]) {
+      const inp = tr.querySelector("." + pair[0]);
+      if (document.activeElement !== inp) inp.value = Math.round(cell[pair[1]] * 1000) / 1000;
+    }
+    const hx = tr.querySelector(".hex");
+    if (document.activeElement !== hx) hx.value = hex;
+    tr.querySelector(".vsbg").innerHTML = badge(contrast(L, bgL));
+    tr.querySelector(".spanel").innerHTML = badge(contrast(L, panelL));
+    tr.querySelector(".vsk").textContent = contrast(L, 0).toFixed(2) + ":1";
+    tr.querySelector(".vsw").textContent = contrast(L, 1).toFixed(2) + ":1";
+  }
+}
+
+function pairsHtml(d) {
+  const panelL = lum(hslToRgb(d.panel.h, d.panel.s, d.panel.l));
+  const accL = lum(hslToRgb(d.accent.h, d.accent.s, d.accent.l));
+  const acc2L = lum(hslToRgb(d.accent2.h, d.accent2.s, d.accent2.l));
+  const textL = lum(hslToRgb(d.text.h, d.text.s, d.text.l));
+  const subL = lum(hslToRgb(d.subtext.h, d.subtext.s, d.subtext.l));
+  const lab1 = labelOn(toHex(d.accent.h, d.accent.s, d.accent.l), d);
+  const lab2 = labelOn(toHex(d.accent2.h, d.accent2.s, d.accent2.l), d);
+  const rows = [
+    ["text → panel", badge(contrast(textL, panelL)), ""],
+    ["text → accent btn", badge(contrast(textL, accL)), "theme text as label"],
+    ["text → accent2 chip", badge(contrast(textL, acc2L)), "theme text as label"],
+    ["subtext → panel", badge(contrast(subL, panelL)), ""],
+    ["subtext → accent btn", badge(contrast(subL, accL)), ""],
+    ["subtext → accent2 chip", badge(contrast(subL, acc2L)), ""],
+    ["accent label (auto)", badge(lab1.c), "picks " + lab1.name],
+    ["accent label pool", '<span class="mini">' + lab1.pool + "</span>", ""],
+    ["accent2 label (auto)", badge(lab2.c), "picks " + lab2.name],
+    ["accent2 label pool", '<span class="mini">' + lab2.pool + "</span>", ""],
+  ];
+  let html = "<table><tbody>";
+  for (const row of rows) {
+    html += '<tr><td class="k">' + row[0] + '</td><td>' + row[1] +
+      '</td><td class="lab mini">' + row[2] + "</td></tr>";
+  }
+  return html + "</tbody></table>";
+}
+
+function renderMock(idp, d) {
+  const bg = toHex(d.bg.h, d.bg.s, d.bg.l);
+  const panel = toHex(d.panel.h, d.panel.s, d.panel.l);
+  const text = toHex(d.text.h, d.text.s, d.text.l);
+  const sub = toHex(d.subtext.h, d.subtext.s, d.subtext.l);
+  const acc = toHex(d.accent.h, d.accent.s, d.accent.l);
+  const acc2 = toHex(d.accent2.h, d.accent2.s, d.accent2.l);
+  const spark = toHex(d.sparkle.h, d.sparkle.s, d.sparkle.l);
+  const wrap = document.getElementById(idp + "_wrap");
+  wrap.style.background = bg;
+  wrap.style.setProperty("--glow", spark);
+  document.getElementById(idp + "_card").style.background = panel;
+  document.getElementById(idp + "_text").style.color = text;
+  document.getElementById(idp + "_sub").style.color = sub;
+  const accL = lum(hslToRgb(d.accent.h, d.accent.s, d.accent.l));
+  const acc2L = lum(hslToRgb(d.accent2.h, d.accent2.s, d.accent2.l));
+  const lab1 = labelOn(acc, d), lab2 = labelOn(acc2, d);
+  const btn = document.getElementById(idp + "_btn");
+  btn.style.background = acc;
+  btn.style.color = lab1.color;
+  btn.textContent = "accent · " + lab1.name;
+  const chip = document.getElementById(idp + "_chip");
+  chip.style.background = acc2;
+  chip.style.color = lab2.color;
+  chip.textContent = "accent2 · " + lab2.name;
+  const dot = document.getElementById(idp + "_dot");
+  dot.style.background = spark;
+  dot.style.boxShadow = "0 0 10px " + spark;
+  document.getElementById(idp + "_pairs").innerHTML = pairsHtml(d);
+}
+
+function render() {
+  renderTable("rows", dataA);
+  renderTable("rows2", dataB);
+  const side = focus.side === "b" ? dataB : dataA;
+  const d = side[focus.role];
+  const rgb = hslToRgb(d.h, d.s, d.l), g = rgb.map(lin), L = lum(rgb);
+  const bgL = lum(hslToRgb(side.bg.h, side.bg.s, side.bg.l));
+  const sideName = focus.side === "b" ? " (B)" : " (A)";
+  document.getElementById("chain").innerHTML =
+    "<b>" + focus.role + sideName + "</b> — the sheet's chain, live:<br>" +
+    "hex " + toHex(d.h, d.s, d.l) + " &nbsp; R " + rgb[0].toFixed(3) +
+    " G " + rgb[1].toFixed(3) + " B " + rgb[2].toFixed(3) +
+    " &nbsp;→&nbsp; gamma " + g[0].toFixed(4) + " / " + g[1].toFixed(4) + " / " + g[2].toFixed(4) +
+    " &nbsp;→&nbsp; 0.2126×γR " + (0.2126*g[0]).toFixed(4) +
+    " · 0.7152×γG " + (0.7152*g[1]).toFixed(4) +
+    " · 0.0722×γB " + (0.0722*g[2]).toFixed(4) +
+    " &nbsp;→&nbsp; <b>luminance " + L.toFixed(4) + "</b><br>" +
+    "vs bg " + contrast(L, bgL).toFixed(2) + ":1 = (" + L.toFixed(4) + "+.05)/(" + bgL.toFixed(4) + "+.05) &nbsp;·&nbsp; " +
+    "vs black " + contrast(L, 0).toFixed(2) + ":1 &nbsp;·&nbsp; vs white " + contrast(L, 1).toFixed(2) + ":1";
+  renderMock("mockA", dataA);
+  renderMock("mockB", dataB);
+  saveState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("theme-playground-v2", JSON.stringify({ cur: cur, B: dataB }));
+  } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem("theme-playground-v2");
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+// ---- per-palette save slots for palette B ----
+function saveSlot() {
+  try {
+    localStorage.setItem("theme-playground-slot-" + cur, JSON.stringify(dataB));
+    return true;
+  } catch (e) { return false; }
+}
+function loadSlot(pal) {
+  try {
+    const raw = localStorage.getItem("theme-playground-slot-" + pal);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function tsvRows(theme, d) {
+  const out = [];
+  const bgL = lum(hslToRgb(d.bg.h, d.bg.s, d.bg.l));
+  for (const r of ROLES) {
+    const cell = d[r], rgb = hslToRgb(cell.h, cell.s, cell.l), L = lum(rgb);
+    out.push([theme, r, toHex(cell.h, cell.s, cell.l), cell.h, cell.s, cell.l, L.toFixed(4),
+      contrast(L, 0).toFixed(2), contrast(L, 1).toFixed(2), contrast(L, bgL).toFixed(2)].join(TAB));
+  }
+  return out;
+}
+function copyTsv() {
+  const lines = [["theme", "role", "hex", "H", "S", "L", "luminance",
+    "contrast_black", "contrast_white", "contrast_vs_own_bg"].join(TAB)];
+  tsvRows(cur, dataA).forEach(x => lines.push(x));
+  tsvRows(cur + "-v2", dataB).forEach(x => lines.push(x));
+  const text = lines.join(NL);
+  const done = () => { document.getElementById("copyNote").textContent = "copied " + (lines.length - 1) + " rows"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => { prompt("copy:", text); });
+  } else { prompt("copy:", text); }
+}
+
+// ---------- boot ----------
+const pick = document.getElementById("palPick");
+for (const k of Object.keys(PALETTES)) {
+  const o = document.createElement("option");
+  o.value = k; o.textContent = PALETTES[k].label;
+  pick.appendChild(o);
+}
+const saved = loadState();
+if (saved && PALETTES[saved.cur]) {
+  cur = saved.cur;
+  pick.value = cur;
+  dataA = seed(cur);
+  dataB = loadSlot(cur) || saved.B || cloneData(dataA);
+}
+pick.onchange = () => {
+  cur = pick.value;
+  dataA = seed(cur);
+  dataB = loadSlot(cur) || cloneData(dataA);
+  render();
+};
+document.getElementById("resetBtn").onclick = () => { dataA = seed(cur); render(); };
+document.getElementById("syncBtn").onclick = () => { dataB = cloneData(dataA); render(); };
+document.getElementById("copyBtn").onclick = copyTsv;
+document.getElementById("saveBBtn").onclick = () => {
+  const ok = saveSlot();
+  document.getElementById("saveBNote").textContent = ok
+    ? "saved for " + cur + " — survives swaps & reloads"
+    : "save failed (storage blocked?)";
+};
+// sparkle glow: click toggles the held state (hover previews it via CSS)
+for (const id of ["mockA_btn", "mockA_chip", "mockB_btn", "mockB_chip"]) {
+  const el = document.getElementById(id);
+  el.addEventListener("click", () => el.classList.toggle("sel"));
+}
+buildRows("rows", "a");
+buildRows("rows2", "b");
+render();
+</script>
+</body>
+</html>
