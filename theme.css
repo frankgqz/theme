@@ -70,15 +70,15 @@
 [data-theme='night']  {
   /* named primitives — the vocabulary (a name carries the why);
      --c1..--c7 are deprecated position aliases */
-  --theme-bg: #0A0811;
+  --theme-bg: #100D1B;
   --theme-panel: #1D1A28;
   --theme-text: #E2E1E5;
   --theme-subtext: #A7A3B8;
-  --theme-accent: #3C2786;
-  --theme-accent-2: #F28C26;
-  --theme-sparkle: #22B497;
-  --theme-on-accent: #E2E1E5;
-  --theme-on-accent-2: #0A0811;
+  --theme-accent: #F28C26;
+  --theme-accent-2: #65B3A4;
+  --theme-sparkle: #3C2786;
+  --theme-on-accent: #100D1B;
+  --theme-on-accent-2: #100D1B;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);

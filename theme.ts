@@ -242,13 +242,13 @@ export const themes: Record<Theme, ThemeColors> = {
   // NIGHT — metal / cyberpunk, JetBrains Mono, neon orange + green
   night: make({
     primitives: {
-      bg: '#0A0811',
+      bg: '#100D1B',
       panel: '#1D1A28',
       text: '#E2E1E5',
       subtext: '#A7A3B8',
-      accent: '#3C2786',
-      accent2: '#F28C26',
-      sparkle: '#22B497',
+      accent: '#F28C26',
+      accent2: '#65B3A4',
+      sparkle: '#3C2786',
     },
     particleHues: [
       { hue: [15, 35], sat: [85, 100] },
