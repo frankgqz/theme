@@ -49,12 +49,12 @@ export const PALETTES: Record<Theme, Palette> = {
     accent: '#CADFFC', accent2: '#FAA3AD', sparkle: '#7B35E3',
   },
   // hotsprings — spring green, periwinkle & salmon (Frank 2026-12-26:
-  // renamed from resort + palette revision; accent/accent2 = periwinkle/
-  // salmon at his call; sparkle H145 = 0.618 long-arc of the accent gap)
+  // renamed from resort + palette revision; sparkle moved green -> orchid
+  // violet H282 = the 0.382 point of the accent gap; tiny dial touches)
   hotsprings: {
     label: 'hotsprings — spring green, periwinkle & salmon',
     bg: '#F5FAF7', panel: '#FFFFFF', text: '#2A4134', subtext: '#446954',
-    accent: '#CAD1FC', accent2: '#F0A093', sparkle: '#4DCB82',
+    accent: '#CAD2FC', accent2: '#F0A093', sparkle: '#D493F0',
   },
   // onigiri — mono (Frank's dial tune 2026-12-26: accent now the
   // light grey, accent2 the dark; subtext and sparkle nudged)
@@ -351,7 +351,7 @@ export const themes: Record<Theme, ThemeColors> = {
   // resort renamed hotsprings + palette revision; onsen lineage)
   hotsprings: make({
     primitives: PALETTES.hotsprings,
-    // spray derives from the palette (periwinkle / salmon / spring-green
+    // spray derives from the palette (periwinkle / salmon / orchid
     // voices)
     fontFamily: BELLOTA,
     fontFamilyHeading: BELLOTA, // one font for everything — Frank's pick

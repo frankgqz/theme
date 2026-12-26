@@ -126,9 +126,9 @@
   --theme-panel: #FFFFFF;
   --theme-text: #2A4134;
   --theme-subtext: #446954;
-  --theme-accent: #CAD1FC;
+  --theme-accent: #CAD2FC;
   --theme-accent-2: #F0A093;
-  --theme-sparkle: #4DCB82;
+  --theme-sparkle: #D493F0;
   --theme-on-accent: #2A4134;
   --theme-on-accent-2: #2A4134;
   --theme-wash: var(--theme-sparkle); /* hotsprings washes with spring-water shimmer */
