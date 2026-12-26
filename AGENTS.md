@@ -21,6 +21,10 @@ package `@gqz/theme`, lockfile-pinned → update ritual `npm update @gqz/theme`
   Key lineage: matcha→onsen→resort→hotsprings (latest rename 2026-12-26,
   palette revision with it). LEGACY maps carry the full chain in every
   copy (matcha/onsen/resort→hotsprings); theme.css keeps alias selectors.
+- ~ Secondary-panel fill (Frank 2026-12-26): current PREFERENCE, not law —
+  `--theme-muted-bg`/`--theme-hover-bg` = accent into panel (12%/22%),
+  no subtext ("better with mix of accent and panel not subtext"). May
+  move; strength dial = the 12%.
 - ! Label law v2 (Frank 2026-12-26): a filled button's label is ALWAYS
   text or bg — argmax contrast against the fill (theme.ts `labelOnFill`,
   mirrored as `--theme-on-accent`). White/black are retired entirely

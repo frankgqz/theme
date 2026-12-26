@@ -819,5 +819,189 @@ buildRows("rows", "a");
 buildRows("rows2", "b");
 render();
 </script>
+
+<section class="gld" style="margin:28px 0 0;padding:18px;border:1px solid #33333b;border-radius:12px;background:#1c1c21;color:#e8e8ec;font:14px/1.6 system-ui,sans-serif">
+  <h3 style="margin:0 0 4px;font-size:17px;color:#8bb9f8">golden ratio playground — HSL wheel vs OKLCH wheel</h3>
+  <p style="margin:0 0 12px;color:#9c9ca8;font-size:13px">Same law, two wheels. Pick two voices, place the golden point on each wheel, and see where the wheels disagree.</p>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+    <label style="display:block">color A (anchor)
+      <input type="color" id="gldA" value="#225318" style="display:block;width:72px;height:38px;margin-top:4px">
+    </label>
+    <label style="display:block">color B
+      <input type="color" id="gldB" value="#A94C0A" style="display:block;width:72px;height:38px;margin-top:4px">
+    </label>
+    <div style="flex:1;min-width:220px">
+      <label style="display:block;color:#9c9ca8">fraction <span id="gldFVal" style="font-family:monospace">0.382</span></label>
+      <input type="range" id="gldF" min="0" max="1" step="0.001" value="0.382" style="width:100%">
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <button data-gf="0.382">0.382</button>
+        <button data-gf="0.5">0.5</button>
+        <button data-gf="0.618">0.618</button>
+        <button id="gldArc">arc: short</button>
+        <button id="gldAnchor">from: A</button>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">
+    <button data-gt="225318,A94C0A,DAD681">wood</button>
+    <button data-gt="351C92,E3780D,4DCBB2">night</button>
+    <button data-gt="8BB9F8,F98B98,7B35E3">bubble</button>
+    <button data-gt="CAD2FC,F0A093,D493F0">hotsprings</button>
+    <button data-gt="C2BFC5,6B696D,8F7D9B">onigiri</button>
+  </div>
+  <div style="position:relative;height:46px;border-radius:8px;border:1px solid #33333b;margin:8px 0;overflow:hidden">
+    <div id="gldStrip" style="position:absolute;inset:0"></div>
+    <div id="gldMarkA" style="position:absolute;top:0;bottom:0;width:2px;background:#fff"></div>
+    <div id="gldMarkB" style="position:absolute;top:0;bottom:0;width:2px;background:#000"></div>
+  </div>
+  <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div>
+      <div style="color:#9c9ca8;font-size:12px">HSL wheel golden</div>
+      <div id="gldHsl" style="height:64px;border-radius:8px;border:1px solid #33333b;display:flex;align-items:flex-end;padding:6px;font-family:monospace;font-size:12px">—</div>
+      <div id="gldHslNums" style="color:#9c9ca8;font-family:monospace;font-size:11px;margin-top:4px"></div>
+    </div>
+    <div>
+      <div style="color:#9c9ca8;font-size:12px">OKLCH wheel golden</div>
+      <div id="gldOk" style="height:64px;border-radius:8px;border:1px solid #33333b;display:flex;align-items:flex-end;padding:6px;font-family:monospace;font-size:12px">—</div>
+      <div id="gldOkNums" style="color:#9c9ca8;font-family:monospace;font-size:11px;margin-top:4px"></div>
+    </div>
+    <div>
+      <div style="color:#9c9ca8;font-size:12px">wheels apart?</div>
+      <div id="gldDelta" style="height:64px;border-radius:8px;border:1px solid #33333b;display:flex;align-items:center;padding:10px;font-family:monospace;font-size:12px">—</div>
+    </div>
+  </div>
+</section>
+<script>
+// golden ratio playground — self-contained (HSL + OKLCH math)
+(function () {
+  function hexToRgb(hex) {
+    var h = hex.replace("#", "");
+    return [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+  }
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(function (v) {
+      return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+    }).join("").toUpperCase();
+  }
+  function hexToHslHue(hex) {
+    var c = hexToRgb(hex).map(function (v) { return v / 255; });
+    var max = Math.max.apply(null, c), min = Math.min.apply(null, c), d = max - min;
+    if (d === 0) return 0;
+    var h;
+    if (max === c[0]) h = ((c[1] - c[2]) / d + (c[1] < c[2] ? 6 : 0));
+    else if (max === c[1]) h = (c[2] - c[0]) / d + 2;
+    else h = (c[0] - c[1]) / d + 4;
+    return h * 60;
+  }
+  function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function linearToSrgb(c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  function hexToOklch(hex) {
+    var rgb = hexToRgb(hex);
+    var R = srgbToLinear(rgb[0] / 255), G = srgbToLinear(rgb[1] / 255), B = srgbToLinear(rgb[2] / 255);
+    var l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    var m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    var s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    var L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+    var A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+    var Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    var C = Math.sqrt(A * A + Bb * Bb);
+    var H = Math.atan2(Bb, A) * 180 / Math.PI;
+    if (H < 0) H += 360;
+    return { L: L, C: C, H: H };
+  }
+  function oklchToHex(L, C, H) {
+    var a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+    var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    var m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    var s = Math.pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
+    return rgbToHex(
+      255 * linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      255 * linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      255 * linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    );
+  }
+  // golden hue: fraction f from start toward end along short (or long) arc
+  function goldenHue(start, end, f, longWay) {
+    var d = ((end - start + 540) % 360) - 180;
+    if (d === 0) return start;
+    if (longWay) d = d - Math.sign(d) * 360;
+    return (start + f * d + 360) % 360;
+  }
+  function arcLen(start, end, longWay) {
+    var d = ((end - start + 540) % 360) - 180;
+    if (longWay) d = d - Math.sign(d) * 360;
+    return Math.abs(d);
+  }
+  var el = function (id) { return document.getElementById(id); };
+  var longWay = false, fromA = true;
+  function paint() {
+    var a = el("gldA").value, b = el("gldB").value, f = +el("gldF").value;
+    el("gldFVal").textContent = f.toFixed(3);
+    // HSL wheel
+    var hsA = hexToHslHue(a), hsB = hexToHslHue(b);
+    var hsG = goldenHue(fromA ? hsA : hsB, fromA ? hsB : hsA, f, longWay);
+    // OKLCH wheel
+    var oA = hexToOklch(a), oB = hexToOklch(b);
+    var okG = goldenHue(fromA ? oA.H : oB.H, fromA ? oB.H : oA.H, f, longWay);
+    // HSL golden color: hold the anchor hue family, rebuild at mid saturation/lightness of the pair
+    var midS = 55, midL = 62;
+    var hslHex = (function () {
+      var s = (midS / 100), l = (midL / 100);
+      var k = function (n) { return (n + hsG / 30) % 12; };
+      var aa = s * Math.min(l, 1 - l);
+      var ff = function (n) { return l - aa * Math.max(-1, Math.min(Math.min(k(n) - 3, 9 - k(n)), 1)); };
+      return rgbToHex(255 * ff(0), 255 * ff(8), 255 * ff(4));
+    })();
+    // OKLCH golden color: same C/L recipe so only the wheel differs
+    var okHex = oklchToHex(0.72, 0.12, okG);
+    var e1 = el("gldHsl"), e2 = el("gldOk");
+    e1.style.background = hslHex;
+    e1.textContent = hslHex;
+    e2.style.background = okHex;
+    e2.textContent = okHex;
+    el("gldHslNums").textContent = "H " + hsG.toFixed(1) + " · from " + hsA.toFixed(0) + " to " + hsB.toFixed(0) + " · arc " + arcLen(hsA, hsB, longWay).toFixed(0) + "°";
+    el("gldOkNums").textContent = "H " + okG.toFixed(1) + " · from " + oA.H.toFixed(1) + " to " + oB.H.toFixed(1) + " · arc " + arcLen(oA.H, oB.H, longWay).toFixed(0) + "°";
+    var d = Math.abs(((okG - hsG + 540) % 360) - 180);
+    el("gldDelta").textContent = d.toFixed(1) + "° between wheels";
+    // strip: A -> B with both golden marks placed at fraction f
+    el("gldStrip").style.background = "linear-gradient(90deg, " + a + ", " + b + ")";
+    var pos = fromA ? f : 1 - f;
+    el("gldMarkA").style.left = (pos * 100) + "%";
+    el("gldMarkB").style.left = (pos * 100) + "%";
+    el("gldMarkB").style.marginLeft = "4px";
+    el("gldMarkB").style.background = "#fff";
+    el("gldMarkA").style.background = "#000";
+    el("gldMarkA").style.marginLeft = "-4px";
+  }
+  el("gldA").addEventListener("input", paint);
+  el("gldB").addEventListener("input", paint);
+  el("gldF").addEventListener("input", paint);
+  el("gldArc").addEventListener("click", function () {
+    longWay = !longWay;
+    el("gldArc").textContent = "arc: " + (longWay ? "long" : "short");
+    paint();
+  });
+  el("gldAnchor").addEventListener("click", function () {
+    fromA = !fromA;
+    el("gldAnchor").textContent = "from: " + (fromA ? "A" : "B");
+    paint();
+  });
+  Array.prototype.slice.call(document.querySelectorAll("[data-gf]")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      el("gldF").value = btn.getAttribute("data-gf");
+      paint();
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll("[data-gt]")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-gt").split(",");
+      el("gldA").value = "#" + v[0];
+      el("gldB").value = "#" + v[1];
+      paint();
+    });
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

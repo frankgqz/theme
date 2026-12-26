@@ -13,31 +13,31 @@
 
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: 0 8px 32px color-mix(in srgb, var(--theme-accent) 45%, transparent), 0 2px 8px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
-  --theme-btn-shadow-pressed: 0 2px 12px color-mix(in srgb, var(--theme-accent-2) 35%, transparent), inset 0 1px 0 rgba(255,255,255,0.08);
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-btn-shadow: 0 8px 32px color-mix(in oklch, var(--theme-accent) 45%, transparent), 0 2px 8px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  --theme-btn-shadow-pressed: 0 2px 12px color-mix(in oklch, var(--theme-accent-2) 35%, transparent), inset 0 1px 0 rgba(255,255,255,0.08);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
 
   /* shade family — the light/dark variants (like Tailwind -300 / -700) */
-  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 30%, var(--theme-panel));
-  --theme-accent-strong: color-mix(in srgb, var(--theme-accent) 75%, black);
-  --theme-border: color-mix(in srgb, var(--theme-subtext) 35%, transparent);
-  --theme-muted-bg: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-panel));
-  --theme-hover-bg: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-panel));
+  --theme-accent-soft: color-mix(in oklch, var(--theme-accent) 30%, var(--theme-panel));
+  --theme-accent-strong: color-mix(in oklch, var(--theme-accent) 75%, black);
+  --theme-border: color-mix(in oklch, var(--theme-subtext) 35%, transparent);
+  --theme-muted-bg: color-mix(in oklch, var(--theme-accent) 12%, var(--theme-panel));
+  --theme-hover-bg: color-mix(in oklch, var(--theme-accent) 22%, var(--theme-panel));
 
   /* Tier 2.5 — the role brush (Frank 2026-10-28): one recipe, every consumer.
      Fill = accent, glow = sparkle, alarm = red. Themes redirect --theme-wash. */
   --theme-wash: var(--theme-accent);
-  --theme-halo: color-mix(in srgb, var(--theme-sparkle) 75%, transparent);
-  --theme-role-primary-bg: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 94%, #fff) 0%, var(--theme-accent) 52%, color-mix(in srgb, var(--theme-accent) 90%, var(--theme-accent-2)) 100%);
-  --theme-role-primary-shadow: inset 0 1px 0 #ffffff10, inset 0 -1px 0 #0001, 0 1px 2px #0003, 0 3px 10px -4px color-mix(in srgb, var(--theme-halo) 60%, transparent);
-  --theme-role-primary-pressed: inset 0 1px 0 #ffffff0c, inset 0 -1px 0 #0001, 0 0 2px #0003, 0 1px 4px -3px color-mix(in srgb, var(--theme-halo) 60%, transparent);
-  --theme-role-quiet-bg: color-mix(in srgb, var(--theme-wash) 14%, transparent);
-  --theme-role-quiet-bg-hover: color-mix(in srgb, var(--theme-wash) 20%, transparent);
-  --theme-role-quiet-border: color-mix(in srgb, var(--theme-wash) 32%, transparent);
-  --theme-role-quiet-border-hover: color-mix(in srgb, var(--theme-wash) 55%, transparent);
-  --theme-role-tint-bg: color-mix(in srgb, var(--theme-wash) 22%, transparent);
-  --theme-role-tint-bg-hover: color-mix(in srgb, var(--theme-wash) 30%, transparent);
-  --theme-role-tint-border: color-mix(in srgb, var(--theme-wash) 45%, transparent);
+  --theme-halo: color-mix(in oklch, var(--theme-sparkle) 75%, transparent);
+  --theme-role-primary-bg: linear-gradient(180deg, color-mix(in oklch, var(--theme-accent) 94%, #fff) 0%, var(--theme-accent) 52%, color-mix(in oklch, var(--theme-accent) 90%, var(--theme-accent-2)) 100%);
+  --theme-role-primary-shadow: inset 0 1px 0 #ffffff10, inset 0 -1px 0 #0001, 0 1px 2px #0003, 0 3px 10px -4px color-mix(in oklch, var(--theme-halo) 60%, transparent);
+  --theme-role-primary-pressed: inset 0 1px 0 #ffffff0c, inset 0 -1px 0 #0001, 0 0 2px #0003, 0 1px 4px -3px color-mix(in oklch, var(--theme-halo) 60%, transparent);
+  --theme-role-quiet-bg: color-mix(in oklch, var(--theme-wash) 14%, transparent);
+  --theme-role-quiet-bg-hover: color-mix(in oklch, var(--theme-wash) 20%, transparent);
+  --theme-role-quiet-border: color-mix(in oklch, var(--theme-wash) 32%, transparent);
+  --theme-role-quiet-border-hover: color-mix(in oklch, var(--theme-wash) 55%, transparent);
+  --theme-role-tint-bg: color-mix(in oklch, var(--theme-wash) 22%, transparent);
+  --theme-role-tint-bg-hover: color-mix(in oklch, var(--theme-wash) 30%, transparent);
+  --theme-role-tint-border: color-mix(in oklch, var(--theme-wash) 45%, transparent);
 }
 
 /* ---- Tier 1 — primitives per theme (gen:begin/end fenced — edit PALETTES
@@ -207,16 +207,16 @@ body {
 [data-theme='wood'] {
   --theme-hover-brightness: 1.09;
   --theme-hover-saturate: 1.11;
-  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
 }
 
 /* night — the verb is neon (accent-2 = the cyberpunk green), never murky */
 [data-theme='night'] {
   --theme-hover-brightness: 1.11;
   --theme-hover-saturate: 1.15;
-  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
 }
 
 /* bubble — the verb is float (the pink-into-sky gradient layer intact) */
@@ -224,8 +224,8 @@ body {
   --theme-hover-lift: 2px;
   --theme-hover-brightness: 1.03;
   --theme-hover-saturate: 1.08;
-  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
 }
 
 /* hotsprings — the verb is shimmer (sparkle = spring water), ring readable */
@@ -235,8 +235,8 @@ body {
 [data-theme='matcha'] {
   --theme-hover-brightness: 1.05;
   --theme-hover-saturate: 1.08;
-  --theme-hover-shadow: 0 0 16px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
-  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
+  --theme-hover-shadow: 0 0 16px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
+  --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in oklch, var(--theme-sparkle) 33%, transparent);
 }
 
 /* motion + state transitions */
@@ -278,7 +278,7 @@ body {
 /* error — semantic, theme-independent */
 :where(input, select, textarea):where(.is-error, [aria-invalid='true']) {
   border-color: var(--theme-error);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-error) 25%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--theme-error) 25%, transparent);
 }
 
 /* disabled */
@@ -318,11 +318,11 @@ body {
   --theme-heading-tracking: -0.02em;
   --theme-body-tracking: 0;
   --theme-radius-pill: 9999px;
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  --theme-btn-shadow-pressed: color-mix(in srgb, var(--theme-accent-2) 18%, transparent);
+  --theme-btn-shadow: color-mix(in oklch, var(--theme-accent) 28%, transparent);
+  --theme-btn-shadow-pressed: color-mix(in oklch, var(--theme-accent-2) 18%, transparent);
   --theme-shadow-card: 0 4px 12px rgba(0,0,0,0.4);
   --theme-shadow-modal: 0 12px 32px rgba(0,0,0,0.5);
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.45);
@@ -338,11 +338,11 @@ body {
   --theme-heading-tracking: -0.02em;
   --theme-body-tracking: 0;
   --theme-radius-pill: 9999px;
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  --theme-btn-shadow-pressed: color-mix(in srgb, var(--theme-accent-2) 18%, transparent);
+  --theme-btn-shadow: color-mix(in oklch, var(--theme-accent) 28%, transparent);
+  --theme-btn-shadow-pressed: color-mix(in oklch, var(--theme-accent-2) 18%, transparent);
   --theme-shadow-card: 0 4px 12px rgba(0,0,0,0.6);
   --theme-shadow-modal: 0 12px 32px rgba(0,0,0,0.7);
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.65);
@@ -358,11 +358,11 @@ body {
   --theme-heading-tracking: -0.02em;
   --theme-body-tracking: 0;
   --theme-radius-pill: 9999px;
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  --theme-btn-shadow-pressed: color-mix(in srgb, var(--theme-accent-2) 18%, transparent);
+  --theme-btn-shadow: color-mix(in oklch, var(--theme-accent) 28%, transparent);
+  --theme-btn-shadow-pressed: color-mix(in oklch, var(--theme-accent-2) 18%, transparent);
   --theme-shadow-card: 0 4px 12px rgba(0,0,0,0.12);
   --theme-shadow-modal: 0 12px 32px rgba(0,0,0,0.22);
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.17);
@@ -381,11 +381,11 @@ body {
   --theme-heading-tracking: -0.02em;
   --theme-body-tracking: 0;
   --theme-radius-pill: 9999px;
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  --theme-btn-shadow-pressed: color-mix(in srgb, var(--theme-accent-2) 18%, transparent);
+  --theme-btn-shadow: color-mix(in oklch, var(--theme-accent) 28%, transparent);
+  --theme-btn-shadow-pressed: color-mix(in oklch, var(--theme-accent-2) 18%, transparent);
   --theme-shadow-card: 0 4px 12px rgba(0,0,0,0.12);
   --theme-shadow-modal: 0 12px 32px rgba(0,0,0,0.22);
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.17);
@@ -401,11 +401,11 @@ body {
   --theme-heading-tracking: -0.02em;
   --theme-body-tracking: 0;
   --theme-radius-pill: 9999px;
-  --theme-glow: radial-gradient(circle, color-mix(in srgb, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
+  --theme-glow: radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) 14%, transparent) 0%, transparent 70%);
   --theme-btn-start: var(--theme-accent);
   --theme-btn-end: var(--theme-accent-2);
-  --theme-btn-shadow: color-mix(in srgb, var(--theme-accent) 28%, transparent);
-  --theme-btn-shadow-pressed: color-mix(in srgb, var(--theme-accent-2) 18%, transparent);
+  --theme-btn-shadow: color-mix(in oklch, var(--theme-accent) 28%, transparent);
+  --theme-btn-shadow-pressed: color-mix(in oklch, var(--theme-accent-2) 18%, transparent);
   --theme-shadow-card: 0 4px 12px rgba(0,0,0,0.08);
   --theme-shadow-modal: 0 12px 32px rgba(0,0,0,0.18);
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.13);
