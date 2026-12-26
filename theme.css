@@ -149,12 +149,12 @@
      --c1..--c7 are deprecated position aliases */
   --theme-bg: #FFFFFF;
   --theme-panel: #E3E2E4;
-  --theme-text: #212121;
+  --theme-text: #383839;
   --theme-subtext: #58505E;
-  --theme-accent: #AEACAF;
-  --theme-accent-2: #57525B;
+  --theme-accent: #C2BFC5;
+  --theme-accent-2: #6B696D;
   --theme-sparkle: #8F7D9B;
-  --theme-on-accent: #212121;
+  --theme-on-accent: #383839;
   --theme-on-accent-2: #FFFFFF;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);

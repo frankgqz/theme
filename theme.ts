@@ -56,12 +56,12 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#F5FAF7', panel: '#FFFFFF', text: '#2A4134', subtext: '#446954',
     accent: '#CAD2FC', accent2: '#F0A093', sparkle: '#D493F0',
   },
-  // onigiri — mono (Frank's dial tune 2026-12-26: accent now the
-  // light grey, accent2 the dark; subtext and sparkle nudged)
+  // onigiri — mono (Frank's dial tunes 2026-12-26: text/accent/accent2
+  // lightened in the second pass — L22/76/42)
   onigiri: {
     label: 'onigiri — mono',
-    bg: '#FFFFFF', panel: '#E3E2E4', text: '#212121', subtext: '#58505E',
-    accent: '#AEACAF', accent2: '#57525B', sparkle: '#8F7D9B',
+    bg: '#FFFFFF', panel: '#E3E2E4', text: '#383839', subtext: '#58505E',
+    accent: '#C2BFC5', accent2: '#6B696D', sparkle: '#8F7D9B',
   },
 }
 
