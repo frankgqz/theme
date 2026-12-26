@@ -870,6 +870,37 @@ render();
       <div id="gldDelta" style="height:64px;border-radius:8px;border:1px solid #33333b;display:flex;align-items:center;padding:10px;font-family:monospace;font-size:12px">—</div>
     </div>
   </div>
+  <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px">
+    <div style="text-align:center">
+      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">HSL wheel — angle = HSL hue</div>
+      <div style="position:relative;width:200px;height:200px">
+        <div id="gldWheelHsl" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
+        <svg id="gldSvgHsl" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">OKLCH wheel — angle = OKLCH hue</div>
+      <div style="position:relative;width:200px;height:200px">
+        <div id="gldWheelOk" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
+        <svg id="gldSvgOk" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
+      </div>
+    </div>
+    <div style="max-width:220px;color:#9c9ca8;font-size:12px;align-self:center">
+      White dot = color A · black dot = color B · gold ring = golden point ·
+      white arc = the chosen path (short/long). Same two colors, two wheels —
+      watch where the dots and the golden point land differently.
+    </div>
+  </div>
+  <div style="margin-top:14px">
+    <div style="color:#9c9ca8;font-size:12px;margin-bottom:4px">probe color — type OKLCH dials (L%, C, H°): shows on both wheels</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <label style="font-size:12px;color:#9c9ca8">L% <input type="number" id="gldPL" value="72" min="0" max="100" step="1" style="width:64px"></label>
+      <label style="font-size:12px;color:#9c9ca8">C <input type="number" id="gldPC" value="0.12" min="0" max="0.5" step="0.001" style="width:76px"></label>
+      <label style="font-size:12px;color:#9c9ca8">H° <input type="number" id="gldPH" value="106" min="0" max="360" step="1" style="width:64px"></label>
+      <div id="gldPSwatch" style="width:44px;height:28px;border-radius:6px;border:1px solid #33333b"></div>
+      <span id="gldPHex" style="font-family:monospace;font-size:12px;color:#9c9ca8"></span>
+    </div>
+  </div>
 </section>
 <script>
 // golden ratio playground — self-contained (HSL + OKLCH math)
@@ -919,6 +950,36 @@ render();
       255 * linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
       255 * linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
     );
+  }
+  function wheelPos(hue, r) {
+    var t = hue * Math.PI / 180;
+    return { x: 100 + r * Math.sin(t), y: 100 - r * Math.cos(t) };
+  }
+  function drawWheel(svgId, hueA, hueB, hueG, hueP, longWay) {
+    var r = 78;
+    var pA = wheelPos(hueA, r), pB = wheelPos(hueB, r);
+    var pG = wheelPos(hueG, r), pP = wheelPos(hueP, r);
+    var d = ((hueB - hueA + 540) % 360) - 180;
+    if (d === 0) d = 0.0001;
+    if (longWay) d = d - Math.sign(d) * 360;
+    var large = Math.abs(d) > 180 ? 1 : 0;
+    var sweep = d > 0 ? 1 : 0;
+    document.getElementById(svgId).innerHTML =
+      '<path d="M ' + pA.x.toFixed(1) + ' ' + pA.y.toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 ' + large + ' ' + sweep + ' ' + pB.x.toFixed(1) + ' ' + pB.y.toFixed(1) +
+      '" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.75"/>' +
+      '<circle cx="' + pA.x.toFixed(1) + '" cy="' + pA.y.toFixed(1) + '" r="6" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>' +
+      '<circle cx="' + pB.x.toFixed(1) + '" cy="' + pB.y.toFixed(1) + '" r="6" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>' +
+      '<circle cx="' + pG.x.toFixed(1) + '" cy="' + pG.y.toFixed(1) + '" r="8" fill="none" stroke="#ffd54a" stroke-width="2.5"/>' +
+      '<circle cx="' + pP.x.toFixed(1) + '" cy="' + pP.y.toFixed(1) + '" r="5" fill="#ff4ac6" stroke="#ffffff" stroke-width="1.5"/>';
+  }
+  function wheelBg(kind) {
+    var stops = [];
+    for (var i = 0; i < 36; i++) {
+      var h = i * 10;
+      stops.push((kind === "hsl" ? "hsl(" + h + " 70% 55%)" : oklchToHex(0.72, 0.12, h)) + " " + h + "deg " + (h + 10) + "deg");
+    }
+    return "conic-gradient(" + stops.join(",") + ")";
   }
   // golden hue: fraction f from start toward end along short (or long) arc
   function goldenHue(start, end, f, longWay) {
@@ -972,6 +1033,13 @@ render();
     el("gldMarkB").style.background = "#fff";
     el("gldMarkA").style.background = "#000";
     el("gldMarkA").style.marginLeft = "-4px";
+    // probe color + wheels
+    var pL = +el("gldPL").value, pC = +el("gldPC").value, pH = +el("gldPH").value;
+    var probeHex = oklchToHex(pL / 100, pC, pH);
+    el("gldPSwatch").style.background = probeHex;
+    el("gldPHex").textContent = probeHex;
+    drawWheel("gldSvgHsl", hsA, hsB, hsG, hexToHslHue(probeHex), longWay);
+    drawWheel("gldSvgOk", oA.H, oB.H, okG, pH, longWay);
   }
   el("gldA").addEventListener("input", paint);
   el("gldB").addEventListener("input", paint);
@@ -986,6 +1054,11 @@ render();
     el("gldAnchor").textContent = "from: " + (fromA ? "A" : "B");
     paint();
   });
+  ["gldPL", "gldPC", "gldPH"].forEach(function (id) {
+    el(id).addEventListener("input", paint);
+  });
+  el("gldWheelHsl").style.background = wheelBg("hsl");
+  el("gldWheelOk").style.background = wheelBg("ok");
   Array.prototype.slice.call(document.querySelectorAll("[data-gf]")).forEach(function (btn) {
     btn.addEventListener("click", function () {
       el("gldF").value = btn.getAttribute("data-gf");
