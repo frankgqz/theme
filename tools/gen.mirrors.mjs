@@ -82,6 +82,26 @@ function gqzMap() {
   return `        var themes = {\n${rows.join(',\n')}\n        };`
 }
 
+// ---- 3b. CSV store mirror (palette B's stored values) -----------------
+function csvStore() {
+  const out = {}
+  let raw = ''
+  try { raw = readFileSync(join(ROOT, 'playground', 'theme-contrast.csv'), 'utf8') } catch (e) { return out }
+  const lines = raw.split(String.fromCharCode(10))
+  for (let n = 1; n < lines.length; n++) {
+    const f = lines[n].split(',')
+    if (f.length < 6) continue
+    const t = f[0].trim()
+    if (!themeOrder.includes(t)) continue
+    if (!out[t]) out[t] = {}
+    out[t][f[1].trim()] = { h: Number(f[3].trim()), s: Number(f[4].trim()), l: Number(f[5].trim()) }
+  }
+  return out
+}
+function csvSeedConst() {
+  return 'const CSV_SEED = ' + JSON.stringify(csvStore(), null, 2) + ';'
+}
+
 // ---- 3. playground seed table -----------------------------------------
 function playgroundSeeds() {
   const rows = themeOrder.map((k) => {
@@ -93,5 +113,5 @@ function playgroundSeeds() {
 
 fenceReplace(join(ROOT, 'theme.css'), '/* gen:begin */', '/* gen:end */', cssBlocks())
 fenceReplace(GQZ, '// gen:begin', '// gen:end', gqzMap())
-fenceReplace(PLAYGROUND, '// gen:begin', '// gen:end', playgroundSeeds())
+fenceReplace(PLAYGROUND, '// gen:begin', '// gen:end', playgroundSeeds() + String.fromCharCode(10, 10) + csvSeedConst())
 console.log('done')

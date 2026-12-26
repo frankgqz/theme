@@ -96,6 +96,8 @@
   <button id="syncBtn">B ← A copy</button>
   <button id="copyBtn">copy A+B as TSV (sheet-ready)</button>
   <span class="mini" id="copyNote"></span>
+  <span class="mini" id="provA"></span>
+  <span class="mini" id="provB"></span>
 </div>
 
 <div class="section-label">palette A — the seed</div>
@@ -234,22 +236,274 @@ const PALETTES = {
     bg: "#FFFFFF", panel: "#E3E2E4", text: "#212121", subtext: "#58505E",
     accent: "#AEACAF", accent2: "#57525B", sparkle: "#8F7D9B" } },
 };
+
+const CSV_SEED = {
+  "wood": {
+    "bg": {
+      "h": 28,
+      "s": 41,
+      "l": 7
+    },
+    "panel": {
+      "h": 21,
+      "s": 38,
+      "l": 10
+    },
+    "text": {
+      "h": 34,
+      "s": 63,
+      "l": 89
+    },
+    "subtext": {
+      "h": 33,
+      "s": 35,
+      "l": 57
+    },
+    "accent": {
+      "h": 31,
+      "s": 74,
+      "l": 60
+    },
+    "accent2": {
+      "h": 91,
+      "s": 34,
+      "l": 55
+    },
+    "sparkle": {
+      "h": 44,
+      "s": 90,
+      "l": 69
+    }
+  },
+  "night": {
+    "bg": {
+      "h": 240,
+      "s": 7,
+      "l": 8
+    },
+    "panel": {
+      "h": 218,
+      "s": 12,
+      "l": 13
+    },
+    "text": {
+      "h": 214,
+      "s": 33,
+      "l": 96
+    },
+    "subtext": {
+      "h": 219,
+      "s": 7,
+      "l": 61
+    },
+    "accent": {
+      "h": 225,
+      "s": 70,
+      "l": 48
+    },
+    "accent2": {
+      "h": 20,
+      "s": 100,
+      "l": 56
+    },
+    "sparkle": {
+      "h": 140,
+      "s": 79,
+      "l": 54
+    }
+  },
+  "bubble": {
+    "bg": {
+      "h": 206,
+      "s": 100,
+      "l": 96
+    },
+    "panel": {
+      "h": 0,
+      "s": 0,
+      "l": 100
+    },
+    "text": {
+      "h": 212,
+      "s": 40,
+      "l": 30
+    },
+    "subtext": {
+      "h": 212,
+      "s": 51,
+      "l": 67
+    },
+    "accent": {
+      "h": 205,
+      "s": 100,
+      "l": 78
+    },
+    "accent2": {
+      "h": 344,
+      "s": 100,
+      "l": 74
+    },
+    "sparkle": {
+      "h": 254,
+      "s": 76,
+      "l": 84
+    }
+  },
+  "onigiri": {
+    "bg": {
+      "h": 0,
+      "s": 0,
+      "l": 100
+    },
+    "panel": {
+      "h": 240,
+      "s": 11,
+      "l": 96
+    },
+    "text": {
+      "h": 240,
+      "s": 2,
+      "l": 23
+    },
+    "subtext": {
+      "h": 240,
+      "s": 2,
+      "l": 57
+    },
+    "accent": {
+      "h": 240,
+      "s": 1,
+      "l": 29
+    },
+    "accent2": {
+      "h": 240,
+      "s": 3,
+      "l": 64
+    },
+    "sparkle": {
+      "h": 240,
+      "s": 2,
+      "l": 18
+    }
+  }
+};
 // gen:end
 
 const ROLES = ["bg", "panel", "text", "subtext", "accent", "accent2", "sparkle"];
 
+function dialsFromValue(v) {
+  let rgb;
+  const hsl = parseHslLiteral(v);
+  if (hsl) rgb = hslToRgb(hsl[0], hsl[1], hsl[2]);
+  else rgb = parseHex(v);
+  const hh = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+  return { h: Math.round(hh[0]), s: Math.round(hh[1]), l: Math.round(hh[2]) };
+}
+function colorsFor(pal) {
+  return (LIVE && LIVE[pal]) ? LIVE[pal] : (PALETTES[pal] ? PALETTES[pal].colors : null);
+}
 function seed(pal) {
   const out = {};
-  for (const r of ROLES) {
-    const v = PALETTES[pal].colors[r];
-    let rgb;
-    const hsl = parseHslLiteral(v);
-    if (hsl) rgb = hslToRgb(hsl[0], hsl[1], hsl[2]);
-    else rgb = parseHex(v);
-    const hh = rgbToHsl(rgb[0], rgb[1], rgb[2]);
-    out[r] = { h: Math.round(hh[0]), s: Math.round(hh[1]), l: Math.round(hh[2]) };
+  const cols = colorsFor(pal) || {};
+  for (const r of ROLES) out[r] = dialsFromValue(cols[r]);
+  return out;
+}
+// B's stored values: theme-contrast.csv (live fetch) -> embedded CSV_SEED
+function csvSeed(pal) {
+  const src = (CSVLIVE && CSVLIVE[pal]) ? CSVLIVE[pal] : ((typeof CSV_SEED !== "undefined" && CSV_SEED[pal]) || null);
+  if (!src) return null;
+  for (const r of ROLES) if (!src[r]) return null;
+  return cloneData(src);
+}
+// palette B's source on load, in priority order (Frank's pick 2026-12-26:
+// csv store first among stores; a deliberate saved slot always wins)
+function bFrom(pal, savedB) {
+  const slot = loadSlot(pal);
+  if (slot) return { data: slot, src: "B: saved slot" };
+  const c = csvSeed(pal);
+  if (c) return { data: c, src: "B: csv store" };
+  if (savedB) return { data: savedB, src: "B: last session" };
+  return { data: cloneData(dataA), src: "B: copy of A" };
+}
+function prov(id, msg) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = msg;
+}
+// A draws from the THEME REPO at load/refresh: read theme.ts's PALETTES
+// live when the page is served (fetch works); opened file:// fetch is
+// blocked, so the embedded gen mirror stands in (prov line says which).
+function parseLiveThemeTs(text) {
+  const out = {};
+  const i = text.indexOf("export const PALETTES");
+  if (i < 0) return out;
+  const j = text.indexOf("// Tier 2", i);
+  const block = text.slice(i, j > i ? j : text.length);
+  for (const k of Object.keys(PALETTES)) {
+    const st = block.indexOf(NL + "  " + k + ": {");
+    if (st < 0) continue;
+    const en = block.indexOf(NL + "  },", st);
+    const seg = block.slice(st, en > st ? en : undefined);
+    const cols = {};
+    let n = 0;
+    for (const r of ROLES) {
+      const p = seg.indexOf(r + ": ");
+      if (p < 0) continue;
+      let q1 = seg.indexOf("'", p);
+      const dq = seg.indexOf('"', p);
+      if (q1 < 0 || (dq >= 0 && dq < q1)) q1 = dq;
+      if (q1 < 0) continue;
+      const q2 = seg.indexOf(seg.charAt(q1), q1 + 1);
+      if (q2 < 0) continue;
+      cols[r] = seg.slice(q1 + 1, q2);
+      n++;
+    }
+    if (n === ROLES.length) out[k] = cols;
   }
   return out;
+}
+function parseCsvText(text) {
+  const out = {};
+  const lines = text.split(NL);
+  for (let n = 1; n < lines.length; n++) {
+    const f = lines[n].split(",");
+    if (f.length < 6) continue;
+    const t = f[0].trim();
+    if (!PALETTES[t]) continue;
+    if (!out[t]) out[t] = {};
+    out[t][f[1].trim()] = { h: Number(f[3].trim()), s: Number(f[4].trim()), l: Number(f[5].trim()) };
+  }
+  return out;
+}
+function refreshLiveA() {
+  if (typeof fetch !== "function") { prov("provA", "A: embedded mirror"); return; }
+  try {
+    fetch("../theme.ts").then(function (res) { return res.ok ? res.text() : ""; }).then(function (text) {
+      const parsed = parseLiveThemeTs(text);
+      if (Object.keys(parsed).length) {
+        LIVE = parsed;
+        dataA = seed(cur);
+        render();
+        prov("provA", "A: live theme.ts");
+      } else { prov("provA", "A: embedded mirror"); }
+    }).catch(function () { prov("provA", "A: embedded mirror"); });
+  } catch (e) { prov("provA", "A: embedded mirror"); }
+}
+function refreshLiveCsv() {
+  if (typeof fetch !== "function") return;
+  try {
+    fetch("theme-contrast.csv").then(function (res) { return res.ok ? res.text() : ""; }).then(function (text) {
+      const parsed = parseCsvText(text);
+      if (Object.keys(parsed).length) {
+        CSVLIVE = parsed;
+        const c = csvSeed(cur);
+        if (!loadSlot(cur) && c) {
+          dataB = c;
+          prov("provB", "B: csv store (live)");
+          render();
+        }
+      }
+    }).catch(function () {});
+  } catch (e) {}
 }
 function cloneData(d) {
   const out = {};
@@ -258,6 +512,8 @@ function cloneData(d) {
 }
 
 let cur = "wood";
+let LIVE = null;
+let CSVLIVE = null;
 let dataA = seed("wood");
 let dataB = cloneData(dataA);
 let focus = { role: "text", side: "a" };
@@ -501,15 +757,21 @@ if (saved && PALETTES[saved.cur]) {
   cur = saved.cur;
   pick.value = cur;
   dataA = seed(cur);
-  dataB = loadSlot(cur) || saved.B || cloneData(dataA);
 }
+const bootB = bFrom(cur, saved ? saved.B : null);
+dataB = bootB.data;
+prov("provB", bootB.src);
+refreshLiveA();
+refreshLiveCsv();
 pick.onchange = () => {
   cur = pick.value;
   dataA = seed(cur);
-  dataB = loadSlot(cur) || cloneData(dataA);
+  const swB = bFrom(cur, null);
+  dataB = swB.data;
+  prov("provB", swB.src);
   render();
 };
-document.getElementById("resetBtn").onclick = () => { dataA = seed(cur); render(); };
+document.getElementById("resetBtn").onclick = () => { dataA = seed(cur); render(); refreshLiveA(); };
 document.getElementById("syncBtn").onclick = () => { dataB = cloneData(dataA); render(); };
 document.getElementById("copyBtn").onclick = copyTsv;
 document.getElementById("saveBBtn").onclick = () => {
