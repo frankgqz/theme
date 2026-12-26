@@ -33,11 +33,12 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#191510', panel: '#25221D', text: '#F6E7D0', subtext: '#C9B392',
     accent: '#F2A126', accent2: '#19571A', sparkle: '#96AD00',
   },
-  // night — metal / cyberpunk
+  // night — metal / cyberpunk (accent/accent2 swapped at Frank's call:
+  // teal leads, orange follows)
   night: {
     label: 'night — metal / cyberpunk',
     bg: '#100D1B', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
-    accent: '#F28C26', accent2: '#65B3A4', sparkle: '#3C2786',
+    accent: '#65B3A4', accent2: '#F28C26', sparkle: '#3C2786',
   },
   // bubble — pastel
   bubble: {
@@ -172,6 +173,45 @@ function labelOnFill(p: ThemePrimitives, fill: string): string {
   return all.reduce((best, c) => (contrast(c, fill) > contrast(best, fill) ? c : best))
 }
 
+// spray voices derived FROM the palette (Frank 2026-12-26: the spray must
+// tell the theme's story — night's hand-typed bands had gone stale with the
+// palette rebirth). One hue band per accent-family voice (accent, accent-2,
+// sparkle). A theme that art-directs its particles keeps an explicit
+// particleHues override (rainbow, mono ramp, misty bands).
+function hueSat(color: string): { hue: number; sat: number } {
+  let hue = 0, sat = 0
+  if (color.startsWith('hsl')) {
+    const parts = color.slice(color.indexOf('(') + 1, color.indexOf(')')).split(',')
+    hue = parseFloat(parts[0]); sat = parseFloat(parts[1])
+  } else {
+    const hx = color.replace('#', '')
+    const r = parseInt(hx.slice(0, 2), 16) / 255
+    const g = parseInt(hx.slice(2, 4), 16) / 255
+    const b = parseInt(hx.slice(4, 6), 16) / 255
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn
+    if (d > 0) {
+      if (mx === r) hue = ((g - b) / d) % 6
+      else if (mx === g) hue = (b - r) / d + 2
+      else hue = (r - g) / d + 4
+      hue *= 60
+      if (hue < 0) hue += 360
+    }
+    const lig = (mx + mn) / 2
+    sat = d === 0 || lig === 0 || lig === 1 ? 0 : (d / (1 - Math.abs(2 * lig - 1))) * 100
+  }
+  return { hue, sat }
+}
+
+function sprayVoices(p: ThemePrimitives) {
+  return [p.accent, p.accent2, p.sparkle].map((c) => {
+    const v = hueSat(c)
+    return {
+      hue: [Math.round(v.hue - 14), Math.round(v.hue + 14)] as [number, number],
+      sat: [Math.round(Math.max(30, v.sat - 15)), 100] as [number, number],
+    }
+  })
+}
+
 function hexA(color: string, alpha: number): string {
   if (color.startsWith('hsl')) {
     const m = color.match(/hsla?\(\s*([-.\d]+)\s*,\s*([-.\d]+)%\s*,\s*([-.\d]+)%/)
@@ -234,7 +274,7 @@ function make(t: ThemeSpec): ThemeColors {
     disabledOpacity: 0.45,
     focusRing: `0 0 0 2px ${hexA(p.bg, 0.9)}, 0 0 0 5px ${p.sparkle}, 0 0 18px ${hexA(p.sparkle, 0.55)}`,
     hoverShadow: `0 0 16px ${hexA(p.sparkle, 0.33)}`,
-    particleHues: t.particleHues,
+    particleHues: t.particleHues ?? sprayVoices(p),
     // typography
     fontFamily: body,
     fontFamilyHeading: t.fontFamilyHeading ?? body,
@@ -275,15 +315,10 @@ export const themes: Record<Theme, ThemeColors> = {
     shadowStrength: 0.4,
   }),
 
-  // NIGHT — metal / cyberpunk, JetBrains Mono, neon orange + green
+  // NIGHT — metal / cyberpunk, JetBrains Mono. The spray derives from the
+  // palette (teal / orange / violet voices) — no hand-typed bands here.
   night: make({
     primitives: PALETTES.night,
-    particleHues: [
-      { hue: [15, 35], sat: [85, 100] },
-      { hue: [120, 150], sat: [75, 95] },
-      { hue: [35, 55], sat: [80, 100] },
-      { hue: [100, 135], sat: [70, 95] },
-    ],
     fontFamily: MONO,
     fontFamilyHeading: MONO,
     radiusButton: '6px',
@@ -313,11 +348,8 @@ export const themes: Record<Theme, ThemeColors> = {
   // RESORT — mint, lilac, pool water (Frank 2026-12-25: onsen retired, renamed resort)
   resort: make({
     primitives: PALETTES.resort,
-    particleHues: [
-      { hue: [80, 130], sat: [8, 22] },   // moss
-      { hue: [20, 40],  sat: [18, 38] },  // cedar
-      { hue: [160, 190], sat: [6, 16] },  // steam
-    ],
+    // spray derives from the palette (mint / lilac / pool voices) — the old
+    // "moss / cedar / steam" bands left with the onsen story
     fontFamily: BELLOTA,
     fontFamilyHeading: BELLOTA, // one font for everything — Frank's pick
     radiusButton: '12px',
