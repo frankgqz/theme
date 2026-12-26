@@ -34,12 +34,12 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#191410', panel: '#25201D', text: '#FCDFCA', subtext: '#B38665',
     accent: '#225318', accent2: '#A94C0A', sparkle: '#DAD681',
   },
-  // night — metal / cyberpunk (accent/accent2 swapped at Frank's call:
-  // teal leads, orange follows)
+  // night — metal / cyberpunk (Frank's dial revision 2026-12-26:
+  // purple rises to accent, orange brightens, teal drops to sparkle)
   night: {
     label: 'night — metal / cyberpunk',
-    bg: '#100D1B', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
-    accent: '#65B3A4', accent2: '#F28C26', sparkle: '#3C2786',
+    bg: '#0A0811', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
+    accent: '#351C92', accent2: '#E3780D', sparkle: '#4DCBB2',
   },
   // bubble — pastel (Frank's dial revision 2026-12-26: H215 family,
   // accent2 pink H353, sparkle vivid violet H264)
@@ -318,7 +318,7 @@ export const themes: Record<Theme, ThemeColors> = {
   }),
 
   // NIGHT — metal / cyberpunk, JetBrains Mono. The spray derives from the
-  // palette (teal / orange / violet voices) — no hand-typed bands here.
+  // palette (purple / orange / teal voices) — no hand-typed bands here.
   night: make({
     primitives: PALETTES.night,
     fontFamily: MONO,
