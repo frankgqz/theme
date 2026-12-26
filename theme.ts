@@ -27,11 +27,12 @@ export interface Palette extends ThemePrimitives {
 }
 
 export const PALETTES: Record<Theme, Palette> = {
-  // wood — autumn warmth
+  // wood — autumn warmth (Frank's dial set 2026-12-26: H25 family,
+  // accent H110 dark green, accent2 burnt orange, sparkle H57)
   wood: {
     label: 'wood — autumn warmth',
-    bg: '#191510', panel: '#25221D', text: '#F6E7D0', subtext: '#C9B392',
-    accent: '#F2A126', accent2: '#19571A', sparkle: '#96AD00',
+    bg: '#191410', panel: '#25201D', text: '#FCDFCA', subtext: '#B38665',
+    accent: '#225318', accent2: '#A94C0A', sparkle: '#DAD681',
   },
   // night — metal / cyberpunk (accent/accent2 swapped at Frank's call:
   // teal leads, orange follows)

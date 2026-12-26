@@ -47,15 +47,15 @@
 :root  {
   /* named primitives — the vocabulary (a name carries the why);
      --c1..--c7 are deprecated position aliases */
-  --theme-bg: #191510;
-  --theme-panel: #25221D;
-  --theme-text: #F6E7D0;
-  --theme-subtext: #C9B392;
-  --theme-accent: #F2A126;
-  --theme-accent-2: #19571A;
-  --theme-sparkle: #96AD00;
-  --theme-on-accent: #191510;
-  --theme-on-accent-2: #F6E7D0;
+  --theme-bg: #191410;
+  --theme-panel: #25201D;
+  --theme-text: #FCDFCA;
+  --theme-subtext: #B38665;
+  --theme-accent: #225318;
+  --theme-accent-2: #A94C0A;
+  --theme-sparkle: #DAD681;
+  --theme-on-accent: #FCDFCA;
+  --theme-on-accent-2: #FFFFFF;
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
