@@ -21,8 +21,8 @@
   --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 30%, var(--theme-panel));
   --theme-accent-strong: color-mix(in srgb, var(--theme-accent) 75%, black);
   --theme-border: color-mix(in srgb, var(--theme-subtext) 35%, transparent);
-  --theme-muted-bg: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-panel));
-  --theme-hover-bg: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-panel));
+  --theme-muted-bg: color-mix(in srgb, color-mix(in srgb, var(--theme-accent) 12%, var(--theme-panel)) 50%, color-mix(in srgb, var(--theme-subtext) 12%, var(--theme-panel)) 50%);
+  --theme-hover-bg: color-mix(in srgb, color-mix(in srgb, var(--theme-accent) 22%, var(--theme-panel)) 50%, color-mix(in srgb, var(--theme-subtext) 22%, var(--theme-panel)) 50%);
 
   /* Tier 2.5 — the role brush (Frank 2026-10-28): one recipe, every consumer.
      Fill = accent, glow = sparkle, alarm = red. Themes redirect --theme-wash. */
