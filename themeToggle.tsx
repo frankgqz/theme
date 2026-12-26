@@ -6,7 +6,7 @@ const themeIcons: Record<Theme, string> = {
   wood: '\u{1F342}',
   night: '\u{1F319}',
   bubble: '\u{1FAE7}',
-  resort: '\u{1F3D6}\uFE0F',
+  hotsprings: '\u{2668}\uFE0F',
   onigiri: '\u{1F359}',
 }
 

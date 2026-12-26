@@ -1,4 +1,4 @@
-export type Theme = 'wood' | 'night' | 'bubble' | 'resort' | 'onigiri'
+export type Theme = 'wood' | 'night' | 'bubble' | 'hotsprings' | 'onigiri'
 
 // ============================================
 // Tier 1 — PRIMITIVES: the only typed colors.
@@ -48,11 +48,13 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#F3F7FC', panel: '#FFFFFF', text: '#233348', subtext: '#445469',
     accent: '#CADFFC', accent2: '#FAA3AD', sparkle: '#7B35E3',
   },
-  // resort — mint & lilac (ex-onsen)
-  resort: {
-    label: 'resort — mint & lilac (ex-onsen)',
-    bg: '#F3F6F5', panel: '#FFFFFF', text: '#162C24', subtext: '#125E41',
-    accent: '#4DCB9B', accent2: '#D381DA', sparkle: '#CAE3FC',
+  // hotsprings — spring green, periwinkle & salmon (Frank 2026-12-26:
+  // renamed from resort + palette revision; accent/accent2 = periwinkle/
+  // salmon at his call; sparkle H145 = 0.618 long-arc of the accent gap)
+  hotsprings: {
+    label: 'hotsprings — spring green, periwinkle & salmon',
+    bg: '#F5FAF7', panel: '#FFFFFF', text: '#2A4134', subtext: '#446954',
+    accent: '#CAD1FC', accent2: '#F0A093', sparkle: '#4DCB82',
   },
   // onigiri — mono (Frank's dial tune 2026-12-26: accent now the
   // light grey, accent2 the dark; subtext and sparkle nudged)
@@ -345,11 +347,12 @@ export const themes: Record<Theme, ThemeColors> = {
     shadowStrength: 0.12,
   }),
 
-  // RESORT — mint, lilac, pool water (Frank 2026-12-25: onsen retired, renamed resort)
-  resort: make({
-    primitives: PALETTES.resort,
-    // spray derives from the palette (mint / lilac / pool voices) — the old
-    // "moss / cedar / steam" bands left with the onsen story
+  // HOTSPRINGS — spring green, periwinkle, salmon (Frank 2026-12-26:
+  // resort renamed hotsprings + palette revision; onsen lineage)
+  hotsprings: make({
+    primitives: PALETTES.hotsprings,
+    // spray derives from the palette (periwinkle / salmon / spring-green
+    // voices)
     fontFamily: BELLOTA,
     fontFamilyHeading: BELLOTA, // one font for everything — Frank's pick
     radiusButton: '12px',
@@ -383,4 +386,4 @@ export const themes: Record<Theme, ThemeColors> = {
   }),
 }
 
-export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'resort', 'onigiri']
+export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'hotsprings', 'onigiri']

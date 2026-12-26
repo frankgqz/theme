@@ -39,8 +39,8 @@ function cssBlocks() {
     const p = PALETTES[key]
     const t = themes[key]
     const head = key === 'wood' ? ':root  {'
-      : key === 'resort'
-        ? "[data-theme='resort'],\n[data-theme='onsen'],\n[data-theme='matcha']  {"
+      : key === 'hotsprings'
+        ? "[data-theme='hotsprings'],\n[data-theme='resort'],\n[data-theme='onsen'],\n[data-theme='matcha']  {"
         : key === 'onigiri'
           ? "[data-theme='onigiri'], [data-theme='ink']  {  /* ink = the legacy alias */"
           : `[data-theme='${key}']  {`
@@ -57,7 +57,7 @@ function cssBlocks() {
       `  --theme-sparkle: ${p.sparkle};`,
       `  --theme-on-accent: ${t.buttonText};`,
       `  --theme-on-accent-2: ${t.buttonText2};`,
-      key === 'resort' ? '  --theme-wash: var(--theme-sparkle); /* resort washes with pool-water shimmer */' : null,
+      key === 'hotsprings' ? '  --theme-wash: var(--theme-sparkle); /* hotsprings washes with spring-water shimmer */' : null,
       '  --c1: var(--theme-bg);',
       '  --c2: var(--theme-panel);',
       '  --c3: var(--theme-text);',

@@ -116,21 +116,22 @@
   --theme-radius-input: 12px;
 }
 
+[data-theme='hotsprings'],
 [data-theme='resort'],
 [data-theme='onsen'],
 [data-theme='matcha']  {
   /* named primitives — the vocabulary (a name carries the why);
      --c1..--c7 are deprecated position aliases */
-  --theme-bg: #F3F6F5;
+  --theme-bg: #F5FAF7;
   --theme-panel: #FFFFFF;
-  --theme-text: #162C24;
-  --theme-subtext: #125E41;
-  --theme-accent: #4DCB9B;
-  --theme-accent-2: #D381DA;
-  --theme-sparkle: #CAE3FC;
-  --theme-on-accent: #162C24;
-  --theme-on-accent-2: #162C24;
-  --theme-wash: var(--theme-sparkle); /* resort washes with pool-water shimmer */
+  --theme-text: #2A4134;
+  --theme-subtext: #446954;
+  --theme-accent: #CAD1FC;
+  --theme-accent-2: #F0A093;
+  --theme-sparkle: #4DCB82;
+  --theme-on-accent: #2A4134;
+  --theme-on-accent-2: #2A4134;
+  --theme-wash: var(--theme-sparkle); /* hotsprings washes with spring-water shimmer */
   --c1: var(--theme-bg);
   --c2: var(--theme-panel);
   --c3: var(--theme-text);
@@ -227,7 +228,8 @@ body {
   --theme-focus-shadow: 0 0 0 2px var(--theme-bg), 0 0 0 5px var(--theme-sparkle), 0 0 14px color-mix(in srgb, var(--theme-sparkle) 33%, transparent);
 }
 
-/* resort — the verb is shimmer (sparkle = pool water), ring readable */
+/* hotsprings — the verb is shimmer (sparkle = spring water), ring readable */
+[data-theme='hotsprings'],
 [data-theme='resort'],
 [data-theme='onsen'],
 [data-theme='matcha'] {
@@ -366,8 +368,10 @@ body {
   --theme-shadow-dropdown: 0 8px 24px rgba(0,0,0,0.17);
 }
 
+[data-theme='hotsprings'],
 [data-theme='resort'],
-[data-theme='onsen'] {
+[data-theme='onsen'],
+[data-theme='matcha'] {
   --theme-font-family: "Bellota", ui-rounded, sans-serif;
   --theme-font-family-heading: "Bellota", ui-rounded, sans-serif;
   --theme-font-weight-body: 400;
