@@ -3,17 +3,16 @@
 LOAD NOTES.md now (if not already loaded), before acting — it holds this
 project's live state.
 
-## Law / preferences
-- ! theme.ts PALETTES = the only typed colors; theme.css derives the
-  semantic tier via color-mix (in oklch).
-- ! Label law v2 (2026-12-26): a filled button's label is always text or
-  bg — argmax contrast against the fill; white/black are retired.
-- ! Renames grow the LEGACY chain in every copy (storage maps, css alias
-  selectors, no-flash maps) — old saved names keep resolving.
-- ! Turbopack strips external @import from bundled CSS — Turbopack
-  consumers load theme fonts as a <link> in the layout head.
-- ! Synced files may import only relative siblings or react;
-  theme.css stays at the repo ROOT.
+## Frank
+- "it's not really a law it's the current preference maybe" (2026-12-26) —
+  record my calls at their standing: ~ = current preference, not law.
+- "there should only be text or bg in the button color, not white and
+  black anymore" (2026-12-26) — filled buttons and accent labels pick
+  text or bg by contrast; never white/black.
+- "oklch conversion for moving in theme repo already pls" (2026-12-26) —
+  all color mixing in this repo happens in oklch.
+- "let's try changing to these settings for now" (2026-12-27) — the
+  secondary-panel fill is tuning state; iterate freely, land what I pick.
 
 ## Pointers
 - NOTES.md — agent working state/scratch; edit freely, no approval

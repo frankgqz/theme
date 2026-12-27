@@ -20,6 +20,12 @@ and gqz (npm package @gqz/theme, lockfile-pinned → update ritual
   derived via `color-mix`, incl. `--theme-accent-soft`/`--theme-accent-strong`
   (the -300 / -700 shade family).
 
+## Repo invariants
+- Synced files may import only relative siblings or react — a @gqz/theme
+  import inside them re-enters the broken Turbopack CSS resolution.
+- `theme.css` stays at the repo ROOT (package exports + the raw sync URL
+  depend on it).
+
 ## Themes & lineage
 - Themes (2026-12-25 palette v2; 12-26/27 revisions): wood 🍂 autumn ·
   night 🌙 metal (JetBrains Mono, sharp 6–8px radius) · bubble 🫧 pastel
@@ -33,8 +39,8 @@ and gqz (npm package @gqz/theme, lockfile-pinned → update ritual
 ## Secondary-panel fill (tuning state)
 - ~ (Frank 2026-12-27, supersedes 12-26 accent+panel): current PREFERENCE,
   not law — `--theme-muted-bg`/`--theme-hover-bg` = hue-borrow from subtext
-  (carrier `oklch(from var(--theme-subtext) 100% 0.05 h)`) into panel at
-  10%/40% ("let's try changing to these settings for now"). May move;
+  (carrier `oklch(from var(--theme-subtext) 100% 0.04 h)`) into panel at
+  8%/40% ("let's try changing to these settings for now"). May move;
   dials = carrier C/L + mix %.
 
 ## Label law (detail)
