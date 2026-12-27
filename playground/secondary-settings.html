@@ -213,7 +213,7 @@ var PROPOSED = {};
 var SCENES = {};
 
 function sceneMarkup(key) {
-  return '<div class="cap">' + key + ' — live stylesheet</div>' +
+  return '<div class="cap" style="color: var(--theme-text)">' + key + ' — live stylesheet</div>' +
     '<div class="m-card demo" style="border-color: var(--theme-border); border-radius: var(--theme-radius-card); background: var(--theme-panel); box-shadow: var(--theme-shadow-card);">' +
     '<p class="m-title" style="color: var(--theme-text)">card title</p>' +
     '<p class="m-note" style="color: var(--theme-subtext)">panel sits on bg; border + shadow + radius ride the dials</p>' +
@@ -243,10 +243,12 @@ function buildTheme(key) {
   var cur = document.createElement('div');
   cur.className = 'scene';
   cur.setAttribute('data-theme', key);
+  cur.style.background = 'var(--theme-bg)';
   cur.innerHTML = sceneMarkup(key).replace('live stylesheet', 'current — live stylesheet');
   var prop = document.createElement('div');
   prop.className = 'scene';
   prop.setAttribute('data-theme', key);
+  prop.style.background = 'var(--theme-bg)';
   prop.innerHTML = sceneMarkup(key).replace('live stylesheet', 'proposed — overrides');
   ab.appendChild(cur);
   ab.appendChild(prop);
