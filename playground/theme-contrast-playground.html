@@ -836,6 +836,17 @@ render();
       </div>
     </div>
     <div>
+      <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">sample paint (S / L)</div>
+      <div style="display:flex;gap:8px">
+        <label style="font-size:12px;color:#9c9ca8">S
+          <input type="number" id="triPaintS" value="75" min="0" max="100" step="1" style="width:58px;display:block">
+        </label>
+        <label style="font-size:12px;color:#9c9ca8">L
+          <input type="number" id="triPaintL" value="55" min="0" max="100" step="1" style="width:58px;display:block">
+        </label>
+      </div>
+    </div>
+    <div>
       <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">OKLCH gaps (true perception)</div>
       <div style="display:flex;gap:8px">
         <label style="font-size:12px;color:#9c9ca8">gap 1
@@ -908,13 +919,16 @@ render();
   function wrap360(x) { return ((x % 360) + 360) % 360; }
   function shortDiff(a, b) { return wrap360(b - a + 180) - 180; }
 
-  // hue map: HSL hue -> OKLCH hue for our sampling paint (S75 L55)
+  // hue map: HSL hue -> OKLCH hue for our sampling paint (S/L dials)
   var STEPS = 720, curve = [], mono = true;
-  (function buildCurve() {
+  function paintS() { return +el("triPaintS").value; }
+  function paintL() { return +el("triPaintL").value; }
+  function buildCurve() {
+    mono = true;
     var prev = 0;
     for (var i = 0; i <= STEPS; i++) {
       var hh = i * 360 / STEPS;
-      var oh = okHueOfHex(hslToHex(hh, 75, 55));
+      var oh = okHueOfHex(hslToHex(hh, paintS(), paintL()));
       if (i === 0) prev = oh;
       else {
         var step = oh - prev;
@@ -926,7 +940,7 @@ render();
       }
       if (i === 0) curve[0] = oh;
     }
-  })();
+  }
   function invOk(target) {
     // HSL hue whose paint lands at OKLCH hue target
     var t = target;
@@ -1006,7 +1020,7 @@ render();
         return;
       }
       el("triErr").textContent = "";
-      var o1 = okHueOfHex(hslToHex(spin, 75, 55));
+      var o1 = okHueOfHex(hslToHex(spin, paintS(), paintL()));
       var o2 = o1 + okG1, o3 = o2 + okG2;
       hslHues = [invOk(o1), invOk(o2), invOk(o3)];
       setVal("triGap1", shortDiff(hslHues[0], hslHues[1]).toFixed(1));
@@ -1019,12 +1033,12 @@ render();
       }
       el("triErr").textContent = "";
       hslHues = [spin, wrap360(spin + g1), wrap360(spin + g1 + g2)];
-      var colors0 = hslHues.map(function (h) { return hslToHex(h, 75, 55); });
+      var colors0 = hslHues.map(function (h) { return hslToHex(h, paintS(), paintL()); });
       var okH0 = colors0.map(okHueOfHex);
       setVal("triOk1", shortDiff(okH0[0], okH0[1]).toFixed(1));
       setVal("triOk2", shortDiff(okH0[1], okH0[2]).toFixed(1));
     }
-    var colors = hslHues.map(function (h) { return hslToHex(wrap360(h), 75, 55); });
+    var colors = hslHues.map(function (h) { return hslToHex(wrap360(h), paintS(), paintL()); });
     var okHues = colors.map(okHueOfHex);
     drawWheel("triSvgHsl", colors.map(function (hex, i) {
       return { hue: wrap360(hslHues[i]), hex: hex };
@@ -1051,6 +1065,10 @@ render();
   el("triLockOk").addEventListener("change", function () { paint(el("triLockOk").checked); });
   el("triWheelHsl").style.background = wheelBg("hsl");
   el("triWheelOk").style.background = wheelBg("ok");
+  ["triPaintS", "triPaintL"].forEach(function (id) {
+    el(id).addEventListener("input", function () { buildCurve(); paint(false); });
+  });
+  buildCurve();
   paint(false);
 })();
 </script>
