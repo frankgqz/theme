@@ -32,37 +32,37 @@ export const PALETTES: Record<Theme, Palette> = {
   wood: {
     label: 'wood — autumn warmth',
     bg: '#191410', panel: '#25201D', text: '#FCDFCA', subtext: '#B38665',
-    accent: '#225318', accent2: '#A94C0A', sparkle: '#DAD681',
+    accent: '#205318', accent2: '#A94C0A', sparkle: '#DAC181',
   },
   // night — metal / cyberpunk (Frank's dial revision 2026-12-26:
   // purple rises to accent, orange brightens, teal drops to sparkle)
   night: {
     label: 'night — metal / cyberpunk',
     bg: '#0A0811', panel: '#1D1A28', text: '#E2E1E5', subtext: '#A7A3B8',
-    accent: '#351C92', accent2: '#E3780D', sparkle: '#4DCBB2',
+    accent: '#3C2786', accent2: '#E3780D', sparkle: '#3ED2DA',
   },
   // bubble — pastel (Frank's dial revisions 2026-12-26: H215 family,
   // accent2 pink H353, sparkle vivid violet H264; buttons darkened
   // L89→76 — the pale fills were invisible against the bg on gqz.app)
   bubble: {
     label: 'bubble — pastel',
-    bg: '#F3F7FC', panel: '#FFFFFF', text: '#233348', subtext: '#445469',
-    accent: '#8BB9F8', accent2: '#F98B98', sparkle: '#7B35E3',
+    bg: '#EDF7FD', panel: '#FFFFFF', text: '#2C3C44', subtext: '#3B6378',
+    accent: '#65C6F6', accent2: '#F88BA5', sparkle: '#584DCB',
   },
   // hotsprings — spring green, periwinkle & salmon (Frank 2026-12-26:
   // renamed from resort + palette revision; sparkle moved green -> orchid
   // violet H282 = the 0.382 point of the accent gap; tiny dial touches)
   hotsprings: {
     label: 'hotsprings — spring green, periwinkle & salmon',
-    bg: '#F5FAF7', panel: '#FFFFFF', text: '#2A4134', subtext: '#446954',
-    accent: '#CAD2FC', accent2: '#F0A093', sparkle: '#D493F0',
+    bg: '#DFE7E4', panel: '#FFFFFF', text: '#2A4137', subtext: '#39745C',
+    accent: '#F09B93', accent2: '#BC93F0', sparkle: '#4DB2CB',
   },
   // onigiri — mono (Frank's dial tunes 2026-12-26: text/accent/accent2
   // lightened in the second pass — L22/76/42)
   onigiri: {
     label: 'onigiri — mono',
-    bg: '#FFFFFF', panel: '#E3E2E4', text: '#383839', subtext: '#58505E',
-    accent: '#C2BFC5', accent2: '#6B696D', sparkle: '#8F7D9B',
+    bg: '#FFFFFF', panel: '#E3E2E4', text: '#353536', subtext: '#58505E',
+    accent: '#C2BFC5', accent2: '#78757A', sparkle: '#8F7D9B',
   },
 }
 
