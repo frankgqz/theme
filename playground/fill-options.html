@@ -358,6 +358,9 @@ function buildTheme(t) {
   // today column
   var c1 = document.createElement('div');
   c1.className = 'col';
+  c1.style.background = t.panel;
+  c1.style.padding = '10px';
+  c1.style.borderRadius = '8px';
   c1.innerHTML = '<div class="cap">today (accent+panel 12%)</div>';
   var m1 = document.createElement('div');
   m1.className = 'mocks';
@@ -382,6 +385,9 @@ function buildTheme(t) {
   // candidate column
   var c2 = document.createElement('div');
   c2.className = 'col';
+  c2.style.background = t.panel;
+  c2.style.padding = '10px';
+  c2.style.borderRadius = '8px';
   c2.innerHTML = '<div class="cap">candidate (hue-borrow)</div>';
   var m2 = document.createElement('div');
   m2.className = 'mocks';

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>secondary settings bench</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17171c; color: #e8e8ec; font: 13px/1.5 system-ui, sans-serif; padding: 18px 22px 80px; }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  h2 { font-size: 13px; margin: 22px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: #9c9ca8; }
+  .sub { color: #9c9ca8; margin: 0 0 14px; max-width: 760px; }
+  .topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 6px; }
+  button { background: #26262f; color: #e8e8ec; border: 1px solid #3a3a46; border-radius: 5px; padding: 5px 10px; font: 12px system-ui, sans-serif; cursor: pointer; }
+  button:hover { background: #30303c; }
+  #status { font-size: 11px; color: #9c9ca8; }
+  .ab { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 2px; }
+  .scene { flex: 1 1 320px; border-radius: 10px; padding: 12px; border: 1px solid rgba(255,255,255,0.10); }
+  .scene .cap { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.75; margin-bottom: 8px; }
+  .m-card { padding: 12px; border-style: solid; border-width: 1px; }
+  .m-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .m-input { padding: 6px 9px; border-style: solid; border-width: 1px; font: 12px system-ui, sans-serif; }
+  .m-btn { padding: 7px 14px; border: 0; cursor: default; color: #fff; font: 600 12px system-ui, sans-serif; }
+  .m-chip { padding: 3px 10px; border-radius: 999px; font-size: 11px; }
+  .m-title { font-weight: 600; margin: 0 0 4px; }
+  .m-note { font-size: 11px; opacity: 0.8; margin: 0; }
+  .m-btn.demo:hover { filter: brightness(var(--theme-hover-brightness)) saturate(var(--theme-hover-saturate)); transform: translateY(calc(-1 * var(--theme-hover-lift))); box-shadow: var(--theme-hover-shadow); }
+  .m-btn.demo { transition: all var(--theme-motion-base) var(--theme-motion-ease); }
+  .m-card.demo { transition: all var(--theme-motion-base) var(--theme-motion-ease); }
+  .m-card.demo:hover { box-shadow: var(--theme-hover-shadow); transform: translateY(calc(-1 * var(--theme-hover-lift))); }
+  .m-btn.demo:active { transform: translateY(1px); }
+  table { border-collapse: collapse; margin: 6px 0 4px; }
+  th, td { padding: 3px 8px; font-size: 12px; text-align: left; }
+  th { color: #9c9ca8; font-weight: 500; white-space: nowrap; }
+  td input { width: 74px; background: #14141a; color: #e8e8ec; border: 1px solid #3a3a46; border-radius: 4px; padding: 3px 5px; font: 12px ui-monospace, monospace; }
+  td input:focus { border-color: #65C6F6; outline: none; }
+  td input.changed { border-color: #f0c674; }
+  td input.dirty-override { background: #2a2417; }
+  .grp td { background: #1f1f26; color: #9c9ca8; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+  pre { background: #14141a; border: 1px solid #2e2e38; border-radius: 6px; padding: 10px 12px; font: 12px/1.7 ui-monospace, monospace; color: #cfe8f7; overflow-x: auto; margin: 6px 0; }
+  .fine { font-size: 11px; color: #9c9ca8; max-width: 760px; }
+  .themeHead { display: flex; align-items: center; gap: 10px; margin: 26px 0 6px; }
+  .themeHead h3 { margin: 0; font-size: 13px; }
+  .chip-dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<h1>secondary settings bench</h1>
+<p class="sub">Current side = the live <code>../theme.css</code> (linked, never copied). Proposed =
+per-theme dials applied as inline variable overrides on the same stylesheet —
+so every mock below is real CSS behavior (hover the buttons and cards; the
+theme verbs fire through <code>--theme-hover-*</code>). Reset drops the overrides.</p>
+
+<div class="topbar">
+  <button id="resetAll">reset all proposed to current</button>
+  <button id="csvBtn">export CSV</button>
+  <button id="copyBtn">copy-ready CSS (bottom)</button>
+  <span id="status"></span>
+</div>
+
+<main id="board"></main>
+
+<section>
+  <h2>copy-ready overrides</h2>
+  <pre id="copyblock">(nothing changed yet)</pre>
+  <p class="fine">Only variables you changed appear here, grouped per theme as
+  <code>[data-theme='…']</code> overrides — paste into theme.css Tier-2 or hand
+  to me to land. Specials (glass gloss / follow-mouse 3D) are parked for later.</p>
+</section>
+
+<script>
+var THEMES = ['wood', 'night', 'bubble', 'cafe', 'onigiri'];
+
+var DIALS = [
+  { k: 'fillC',     g: 'fill',      label: 'carrier C',            u: '',    step: 0.005 },
+  { k: 'fillL',     g: 'fill',      label: 'carrier L',            u: '%',   step: 1 },
+  { k: 'mutedPct',  g: 'fill',      label: 'muted mix',            u: '%',   step: 1 },
+  { k: 'hoverPct',  g: 'fill',      label: 'hover mix',            u: '%',   step: 1 },
+  { k: 'borderPct', g: 'border',    label: 'border mix',           u: '%',   step: 1 },
+  { k: 'radiusBtn', g: 'border',    label: 'radius button',        u: 'px',  step: 1 },
+  { k: 'radiusCard',g: 'border',    label: 'radius card',          u: 'px',  step: 1 },
+  { k: 'radiusInp', g: 'border',    label: 'radius input',         u: 'px',  step: 1 },
+  { k: 'cardY',     g: 'shadows',   label: 'card y',               u: 'px',  step: 1 },
+  { k: 'cardBlur',  g: 'shadows',   label: 'card blur',            u: 'px',  step: 1 },
+  { k: 'cardA',     g: 'shadows',   label: 'card alpha',           u: '',    step: 0.01 },
+  { k: 'modY',      g: 'shadows',   label: 'modal y',              u: 'px',  step: 1 },
+  { k: 'modBlur',   g: 'shadows',   label: 'modal blur',           u: 'px',  step: 1 },
+  { k: 'modA',      g: 'shadows',   label: 'modal alpha',          u: '',    step: 0.01 },
+  { k: 'dropY',     g: 'shadows',   label: 'dropdown y',           u: 'px',  step: 1 },
+  { k: 'dropBlur',  g: 'shadows',   label: 'dropdown blur',        u: 'px',  step: 1 },
+  { k: 'dropA',     g: 'shadows',   label: 'dropdown alpha',       u: '',    step: 0.01 },
+  { k: 'glowPct',   g: 'glow',      label: 'glow sparkle mix',     u: '%',   step: 1 },
+  { k: 'glowFall',  g: 'glow',      label: 'glow falloff',         u: '%',   step: 1 },
+  { k: 'haloPct',   g: 'glow',      label: 'halo sparkle mix',     u: '%',   step: 1 },
+  { k: 'btnShadow', g: 'buttons',   label: 'btn shadow mix',       u: '%',   step: 1 },
+  { k: 'btnPress',  g: 'buttons',   label: 'btn pressed mix',      u: '%',   step: 1 },
+  { k: 'quietBg',   g: 'buttons',   label: 'quiet bg mix',         u: '%',   step: 1 },
+  { k: 'quietBord', g: 'buttons',   label: 'quiet border mix',     u: '%',   step: 1 },
+  { k: 'tintBg',    g: 'buttons',   label: 'tint bg mix',          u: '%',   step: 1 },
+  { k: 'tintBord',  g: 'buttons',   label: 'tint border mix',      u: '%',   step: 1 },
+  { k: 'hoverLift', g: 'states',    label: 'hover lift',           u: 'px',  step: 0.5 },
+  { k: 'hoverBrit', g: 'states',    label: 'hover brightness',     u: '',    step: 0.01 },
+  { k: 'hoverSat',  g: 'states',    label: 'hover saturate',       u: '',    step: 0.01 },
+  { k: 'hoverBlur', g: 'states',    label: 'hover glow blur',      u: 'px',  step: 1 },
+  { k: 'hoverGlow', g: 'states',    label: 'hover glow mix',       u: '%',   step: 1 },
+  { k: 'motionFast',g: 'motion',    label: 'motion fast',          u: 'ms',  step: 10 },
+  { k: 'motionBase',g: 'motion',    label: 'motion base',          u: 'ms',  step: 10 },
+  { k: 'motionEase',g: 'motion',    label: 'motion ease',          u: '',    step: 0 }
+];
+
+var GROUPS = [
+  ['fill', 'Fill'], ['border', 'Border & radius'], ['shadows', 'Shadows'],
+  ['glow', 'Glow / halo'], ['buttons', 'Buttons & wash roles'],
+  ['states', 'States (hover verbs)'], ['motion', 'Motion']
+];
+
+function num(v) { return parseFloat(v); }
+function chr10() { return String.fromCharCode(10); }
+
+// ---- parse current values out of the live stylesheet (no regex; split/parseFloat) ----
+function readCurrent(key) {
+  var probe = document.createElement('div');
+  probe.setAttribute('data-theme', key);
+  probe.style.position = 'absolute';
+  probe.style.left = '-9999px';
+  document.body.appendChild(probe);
+  var cs = getComputedStyle(probe);
+  function v(name) { return cs.getPropertyValue(name).trim(); }
+  var muted = v('--theme-muted-bg'), hov = v('--theme-hover-bg');
+  var card = v('--theme-shadow-card'), modal = v('--theme-shadow-modal'), drop = v('--theme-shadow-dropdown');
+  var glow = v('--theme-glow'), halo = v('--theme-halo'), border = v('--theme-border');
+  var btns = v('--theme-btn-shadow'), btnp = v('--theme-btn-shadow-pressed');
+  var qb = v('--theme-role-quiet-bg'), qbd = v('--theme-role-quiet-border');
+  var tb = v('--theme-role-tint-bg'), tbd = v('--theme-role-tint-border');
+  var hsh = v('--theme-hover-shadow'), out = {};
+  // fill: "...100% 0.04 h) 8%," style
+  var fm = muted.split(' ');
+  out.fillL = num(fm[4]);
+  out.fillC = num(fm[5]);
+  out.mutedPct = num(fm[7]);
+  out.hoverPct = num(hov.split(' ')[7]);
+  out.borderPct = num(border.split(' ')[3]);
+  out.radiusBtn = num(v('--theme-radius-button'));
+  out.radiusCard = num(v('--theme-radius-card'));
+  out.radiusInp = num(v('--theme-radius-input'));
+  var cp = card.split(' ');
+  out.cardY = num(cp[1]); out.cardBlur = num(cp[2]); out.cardA = num(cp[3].split(',')[3]);
+  var mp = modal.split(' ');
+  out.modY = num(mp[1]); out.modBlur = num(mp[2]); out.modA = num(mp[3].split(',')[3]);
+  var dp = drop.split(' ');
+  out.dropY = num(dp[1]); out.dropBlur = num(dp[2]); out.dropA = num(dp[3].split(',')[3]);
+  var gl = glow.split(' ');
+  out.glowPct = num(gl[4]);
+  out.glowFall = num(gl[8]);
+  out.haloPct = num(halo.split(' ')[3]);
+  out.btnShadow = num(btns.split(' ')[3]);
+  out.btnPress = num(btnp.split(' ')[3]);
+  out.quietBg = num(qb.split(' ')[3]);
+  out.quietBord = num(qbd.split(' ')[3]);
+  out.tintBg = num(tb.split(' ')[3]);
+  out.tintBord = num(tbd.split(' ')[3]);
+  out.hoverLift = num(v('--theme-hover-lift'));
+  out.hoverBrit = num(v('--theme-hover-brightness'));
+  out.hoverSat = num(v('--theme-hover-saturate'));
+  if (hsh.indexOf('none') === 0) {
+    out.hoverBlur = 0; out.hoverGlow = 0;
+  } else {
+    var hp = hsh.split(' ');
+    out.hoverBlur = num(hp[2]);
+    out.hoverGlow = num(hp[hp.length - 2]);
+  }
+  out.motionFast = num(v('--theme-motion-fast'));
+  out.motionBase = num(v('--theme-motion-base'));
+  out.motionEase = v('--theme-motion-ease');
+  document.body.removeChild(probe);
+  return out;
+}
+
+// ---- proposed values -> inline var overrides ----
+function overrideVars(t) {
+  var o = {};
+  o['--theme-muted-bg'] = 'color-mix(in oklch, oklch(from var(--theme-subtext) ' + t.fillL + '% ' + t.fillC + ' h) ' + t.mutedPct + '%, var(--theme-panel))';
+  o['--theme-hover-bg'] = 'color-mix(in oklch, oklch(from var(--theme-subtext) ' + t.fillL + '% ' + t.fillC + ' h) ' + t.hoverPct + '%, var(--theme-panel))';
+  o['--theme-border'] = 'color-mix(in oklch, var(--theme-subtext) ' + t.borderPct + '%, transparent)';
+  o['--theme-radius-button'] = t.radiusBtn + 'px';
+  o['--theme-radius-card'] = t.radiusCard + 'px';
+  o['--theme-radius-input'] = t.radiusInp + 'px';
+  o['--theme-shadow-card'] = '0 ' + t.cardY + 'px ' + t.cardBlur + 'px rgba(0,0,0,' + t.cardA + ')';
+  o['--theme-shadow-modal'] = '0 ' + t.modY + 'px ' + t.modBlur + 'px rgba(0,0,0,' + t.modA + ')';
+  o['--theme-shadow-dropdown'] = '0 ' + t.dropY + 'px ' + t.dropBlur + 'px rgba(0,0,0,' + t.dropA + ')';
+  o['--theme-glow'] = 'radial-gradient(circle, color-mix(in oklch, var(--theme-sparkle) ' + t.glowPct + '%, transparent) 0%, transparent ' + t.glowFall + '%)';
+  o['--theme-halo'] = 'color-mix(in oklch, var(--theme-sparkle) ' + t.haloPct + '%, transparent)';
+  o['--theme-btn-shadow'] = 'color-mix(in oklch, var(--theme-accent) ' + t.btnShadow + '%, transparent)';
+  o['--theme-btn-shadow-pressed'] = 'color-mix(in oklch, var(--theme-accent-2) ' + t.btnPress + '%, transparent)';
+  o['--theme-role-quiet-bg'] = 'color-mix(in oklch, var(--theme-wash) ' + t.quietBg + '%, transparent)';
+  o['--theme-role-quiet-border'] = 'color-mix(in oklch, var(--theme-wash) ' + t.quietBord + '%, transparent)';
+  o['--theme-role-tint-bg'] = 'color-mix(in oklch, var(--theme-wash) ' + t.tintBg + '%, transparent)';
+  o['--theme-role-tint-border'] = 'color-mix(in oklch, var(--theme-wash) ' + t.tintBord + '%, transparent)';
+  o['--theme-hover-lift'] = t.hoverLift + 'px';
+  o['--theme-hover-brightness'] = t.hoverBrit;
+  o['--theme-hover-saturate'] = t.hoverSat;
+  o['--theme-hover-shadow'] = '0 0 ' + t.hoverBlur + 'px color-mix(in oklch, var(--theme-sparkle) ' + t.hoverGlow + '%, transparent)';
+  o['--theme-motion-fast'] = t.motionFast + 'ms';
+  o['--theme-motion-base'] = t.motionBase + 'ms';
+  o['--theme-motion-ease'] = t.motionEase;
+  return o;
+}
+
+var CURRENT = {};
+var PROPOSED = {};
+var SCENES = {};
+
+function sceneMarkup(key) {
+  return '<div class="cap">' + key + ' — live stylesheet</div>' +
+    '<div class="m-card demo" style="border-color: var(--theme-border); border-radius: var(--theme-radius-card); background: var(--theme-panel); box-shadow: var(--theme-shadow-card);">' +
+    '<p class="m-title" style="color: var(--theme-text)">card title</p>' +
+    '<p class="m-note" style="color: var(--theme-subtext)">panel sits on bg; border + shadow + radius ride the dials</p>' +
+    '<div class="m-row">' +
+    '<input class="m-input" value="fill field" readonly style="background: var(--theme-muted-bg); color: var(--theme-text); border-color: var(--theme-border); border-radius: var(--theme-radius-input)">' +
+    '<button class="m-btn demo" style="background: linear-gradient(180deg, var(--theme-btn-start), var(--theme-btn-end)); box-shadow: var(--theme-btn-shadow); border-radius: var(--theme-radius-button); color: var(--theme-on-accent)">primary</button>' +
+    '<span class="m-chip" style="background: var(--theme-role-quiet-bg); border: 1px solid var(--theme-role-quiet-border); color: var(--theme-text)">quiet</span>' +
+    '<span class="m-chip" style="background: var(--theme-role-tint-bg); border: 1px solid var(--theme-role-tint-border); color: var(--theme-text)">tint</span>' +
+    '</div></div>';
+}
+
+function buildTheme(key) {
+  var wrap = document.createElement('section');
+  var head = document.createElement('div');
+  head.className = 'themeHead';
+  head.innerHTML = '<h3>' + key + '</h3>';
+  var dot = document.createElement('div');
+  dot.className = 'chip-dot';
+  head.appendChild(dot);
+  var reset = document.createElement('button');
+  reset.textContent = 'reset ' + key;
+  head.appendChild(reset);
+  wrap.appendChild(head);
+
+  var ab = document.createElement('div');
+  ab.className = 'ab';
+  var cur = document.createElement('div');
+  cur.className = 'scene';
+  cur.setAttribute('data-theme', key);
+  cur.innerHTML = sceneMarkup(key).replace('live stylesheet', 'current — live stylesheet');
+  var prop = document.createElement('div');
+  prop.className = 'scene';
+  prop.setAttribute('data-theme', key);
+  prop.innerHTML = sceneMarkup(key).replace('live stylesheet', 'proposed — overrides');
+  ab.appendChild(cur);
+  ab.appendChild(prop);
+  wrap.appendChild(ab);
+  return { el: wrap, cur: cur, prop: prop, dot: dot, reset: reset, key: key };
+}
+
+var built = [];
+
+function applyOverrides(key) {
+  var scene = built.find(function (b) { return b.key === key; });
+  var prop = PROPOSED[key], cur = CURRENT[key], o = overrideVars(prop);
+  // set a var only if any dial that feeds it differs
+  var feed = {
+    '--theme-muted-bg': ['fillC', 'fillL', 'mutedPct'],
+    '--theme-hover-bg': ['fillC', 'fillL', 'hoverPct'],
+    '--theme-border': ['borderPct'],
+    '--theme-radius-button': ['radiusBtn'],
+    '--theme-radius-card': ['radiusCard'],
+    '--theme-radius-input': ['radiusInp'],
+    '--theme-shadow-card': ['cardY', 'cardBlur', 'cardA'],
+    '--theme-shadow-modal': ['modY', 'modBlur', 'modA'],
+    '--theme-shadow-dropdown': ['dropY', 'dropBlur', 'dropA'],
+    '--theme-glow': ['glowPct', 'glowFall'],
+    '--theme-halo': ['haloPct'],
+    '--theme-btn-shadow': ['btnShadow'],
+    '--theme-btn-shadow-pressed': ['btnPress'],
+    '--theme-role-quiet-bg': ['quietBg'],
+    '--theme-role-quiet-border': ['quietBord'],
+    '--theme-role-tint-bg': ['tintBg'],
+    '--theme-role-tint-border': ['tintBord'],
+    '--theme-hover-lift': ['hoverLift'],
+    '--theme-hover-brightness': ['hoverBrit'],
+    '--theme-hover-saturate': ['hoverSat'],
+    '--theme-hover-shadow': ['hoverBlur', 'hoverGlow'],
+    '--theme-motion-fast': ['motionFast'],
+    '--theme-motion-base': ['motionBase'],
+    '--theme-motion-ease': ['motionEase']
+  };
+  for (var vn in feed) {
+    var differs = feed[vn].some(function (k) { return String(prop[k]) !== String(cur[k]); });
+    if (differs) scene.prop.style.setProperty(vn, o[vn]);
+    else scene.prop.style.removeProperty(vn);
+  }
+  renderCopy();
+}
+
+function renderCopy() {
+  var out = [];
+  THEMES.forEach(function (key) {
+    var cur = CURRENT[key], prop = PROPOSED[key];
+    var o = overrideVars(prop);
+    var feed = {
+      '--theme-muted-bg': ['fillC', 'fillL', 'mutedPct'],
+      '--theme-hover-bg': ['fillC', 'fillL', 'hoverPct'],
+      '--theme-border': ['borderPct'],
+      '--theme-radius-button': ['radiusBtn'],
+      '--theme-radius-card': ['radiusCard'],
+      '--theme-radius-input': ['radiusInp'],
+      '--theme-shadow-card': ['cardY', 'cardBlur', 'cardA'],
+      '--theme-shadow-modal': ['modY', 'modBlur', 'modA'],
+      '--theme-shadow-dropdown': ['dropY', 'dropBlur', 'dropA'],
+      '--theme-glow': ['glowPct', 'glowFall'],
+      '--theme-halo': ['haloPct'],
+      '--theme-btn-shadow': ['btnShadow'],
+      '--theme-btn-shadow-pressed': ['btnPress'],
+      '--theme-role-quiet-bg': ['quietBg'],
+      '--theme-role-quiet-border': ['quietBord'],
+      '--theme-role-tint-bg': ['tintBg'],
+      '--theme-role-tint-border': ['tintBord'],
+      '--theme-hover-lift': ['hoverLift'],
+      '--theme-hover-brightness': ['hoverBrit'],
+      '--theme-hover-saturate': ['hoverSat'],
+      '--theme-hover-shadow': ['hoverBlur', 'hoverGlow'],
+      '--theme-motion-fast': ['motionFast'],
+      '--theme-motion-base': ['motionBase'],
+      '--theme-motion-ease': ['motionEase']
+    };
+    var lines = [];
+    for (var vn in feed) {
+      var differs = feed[vn].some(function (k) { return String(prop[k]) !== String(cur[k]); });
+      if (differs) lines.push('  ' + vn + ': ' + o[vn] + ';');
+    }
+    if (lines.length) {
+      out.push('[data-theme=' + "'" + key + "'" + '] {');
+      out.push(lines.join(chr10()));
+      out.push('}');
+    }
+  });
+  document.getElementById('copyblock').textContent = out.length ? out.join(chr10()) : '(nothing changed yet)';
+}
+
+function fmt(v, step) {
+  return step >= 1 ? String(Math.round(v * 100) / 100) : String(Math.round(v * 1000) / 1000);
+}
+
+function buildTable() {
+  var board = document.getElementById('board');
+  GROUPS.forEach(function (g) {
+    var h = document.createElement('h2');
+    h.textContent = g[1];
+    board.appendChild(h);
+    var tbl = document.createElement('table');
+    var thead = document.createElement('tr');
+    thead.innerHTML = '<th>dia</th>' + THEMES.map(function (k) { return '<th>' + k + '</th>'; }).join('');
+    tbl.appendChild(thead);
+    DIALS.filter(function (d) { return d.g === g[0]; }).forEach(function (d) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('td');
+      th.textContent = d.label + (d.u ? ' (' + d.u + ')' : '');
+      tr.appendChild(th);
+      THEMES.forEach(function (key) {
+        var td = document.createElement('td');
+        var inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = d.step || 0.01;
+        if (d.k === 'motionEase') inp.type = 'text';
+        inp.value = d.k === 'motionEase' ? CURRENT[key][d.k] : fmt(CURRENT[key][d.k], d.step || 0.01);
+        inp.addEventListener('input', function () {
+          var v = d.k === 'motionEase' ? inp.value : num(inp.value);
+          PROPOSED[key][d.k] = v;
+          if (String(v) === String(CURRENT[key][d.k])) inp.classList.remove('changed');
+          else inp.classList.add('changed');
+          applyOverrides(key);
+        });
+        td.appendChild(inp);
+        tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+    board.appendChild(tbl);
+  });
+}
+
+function buildBoard() {
+  var board = document.getElementById('board');
+  THEMES.forEach(function (key) {
+    var b = buildTheme(key);
+    board.appendChild(b.el);
+    built.push(b);
+    b.reset.addEventListener('click', function () {
+      PROPOSED[key] = Object.assign({}, CURRENT[key]);
+      refreshInputs(key);
+      applyOverrides(key);
+    });
+  });
+  buildTable();
+}
+
+function refreshInputs(key) {
+  var idx = THEMES.indexOf(key);
+  var tables = document.querySelectorAll('table');
+  tables.forEach(function (tbl) {
+    var rows = tbl.querySelectorAll('tr');
+    rows.forEach(function (tr) {
+      if (tr.className === 'grp') return;
+      var th = tr.querySelector('td');
+      if (!th) return;
+      var d = DIALS.filter(function (x) { return (x.label + (x.u ? ' (' + x.u + ')' : '')) === th.textContent; })[0];
+      if (!d) return;
+      var inputs = tr.querySelectorAll('input');
+      var inp = inputs[idx];
+      if (!inp) return;
+      inp.value = d.k === 'motionEase' ? PROPOSED[key][d.k] : fmt(PROPOSED[key][d.k], d.step || 0.01);
+      inp.classList.remove('changed');
+    });
+  });
+}
+
+function init() {
+  THEMES.forEach(function (key) {
+    CURRENT[key] = readCurrent(key);
+    PROPOSED[key] = Object.assign({}, CURRENT[key]);
+  });
+  buildBoard();
+  THEMES.forEach(function (key) { applyOverrides(key); });
+  document.getElementById('resetAll').addEventListener('click', function () {
+    THEMES.forEach(function (key) {
+      PROPOSED[key] = Object.assign({}, CURRENT[key]);
+      refreshInputs(key);
+      applyOverrides(key);
+    });
+  });
+  document.getElementById('csvBtn').addEventListener('click', function () {
+    var lines = ['theme,dial,current,proposed'];
+    THEMES.forEach(function (key) {
+      DIALS.forEach(function (d) {
+        if (String(PROPOSED[key][d.k]) !== String(CURRENT[key][d.k])) {
+          lines.push([key, d.k, CURRENT[key][d.k], PROPOSED[key][d.k]].join(','));
+        }
+      });
+    });
+    var blob = new Blob([lines.join(chr10())], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'secondary-settings.csv';
+    a.click();
+    document.getElementById('status').textContent = 'csv exported (' + (lines.length - 1) + ' changed rows)';
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    var el = document.getElementById('copyblock');
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.getElementById('status').textContent = 'copy-ready block selected';
+  });
+}
+
+init();
+</script>
+</body>
+</html>
