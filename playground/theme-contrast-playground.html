@@ -1167,10 +1167,12 @@ render();
   <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
     <div>
       <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">A — the voice</div>
+      <select id="mrgASel" style="width:150px;margin-bottom:4px;background:#232329;color:#e8e8ec;border:1px solid #33333b;border-radius:6px;padding:4px"></select>
       <input type="color" id="mrgA" value="#8bb9f8" style="width:72px;height:38px;border:1px solid #33333b;border-radius:8px;background:#232329;padding:2px">
     </div>
     <div>
       <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">B — the base</div>
+      <select id="mrgBSel" style="width:150px;margin-bottom:4px;background:#232329;color:#e8e8ec;border:1px solid #33333b;border-radius:6px;padding:4px"></select>
       <input type="color" id="mrgB" value="#ffffff" style="width:72px;height:38px;border:1px solid #33333b;border-radius:8px;background:#232329;padding:2px">
     </div>
     <div style="flex:1;min-width:220px">
@@ -1268,6 +1270,28 @@ render();
   ["mrgA", "mrgB", "mrgPct"].forEach(function (id) {
     el(id).addEventListener("input", paint);
   });
+  // dropdown picks from the 7 palette colors (PALETTES is global from the seed block)
+  var ROLES = ["bg", "panel", "text", "subtext", "accent", "accent2", "sparkle"];
+  function fillSel(sel, which) {
+    if (typeof PALETTES === "undefined") return;
+    Object.keys(PALETTES).forEach(function (theme) {
+      var g = document.createElement("optgroup");
+      g.label = theme;
+      ROLES.forEach(function (role) {
+        var o = document.createElement("option");
+        o.value = PALETTES[theme].colors[role];
+        o.textContent = role + "  " + PALETTES[theme].colors[role];
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    });
+    sel.addEventListener("change", function () {
+      el(which).value = sel.value;
+      paint();
+    });
+  }
+  fillSel(el("mrgASel"), "mrgA");
+  fillSel(el("mrgBSel"), "mrgB");
   Array.prototype.slice.call(document.querySelectorAll("[data-mg]")).forEach(function (btn) {
     btn.addEventListener("click", function () {
       el("mrgPct").value = btn.getAttribute("data-mg");
@@ -1287,5 +1311,6 @@ render();
 </script>
 
 
+<div style="height:90px"></div>
 </body>
 </html>
