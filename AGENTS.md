@@ -22,10 +22,11 @@ package `@gqz/theme`, lockfile-pinned → update ritual `npm update @gqz/theme`
   2026-12-27 — was hotsprings, Frank's coin with 🍵). LEGACY maps carry
   the full chain in every copy (matcha/onsen/resort/hotsprings→cafe);
   theme.css keeps alias selectors.
-- ~ Secondary-panel fill (Frank 2026-12-26): current PREFERENCE, not law —
-  `--theme-muted-bg`/`--theme-hover-bg` = accent into panel (12%/22%),
-  no subtext ("better with mix of accent and panel not subtext"). May
-  move; strength dial = the 12%.
+- ~ Secondary-panel fill (Frank 2026-12-27, supersedes 12-26 accent+panel):
+  current PREFERENCE, not law — `--theme-muted-bg`/`--theme-hover-bg` =
+  hue-borrow from subtext (carrier `oklch(from var(--theme-subtext) 100%
+  0.075 h)`) into panel at 12%/30% ("let's try changing to these settings
+  for now"). May move; dials = carrier C/L + mix %.
 - ! Label law v2 (Frank 2026-12-26): a filled button's label is ALWAYS
   text or bg — argmax contrast against the fill (theme.ts `labelOnFill`,
   mirrored as `--theme-on-accent`). White/black are retired entirely
