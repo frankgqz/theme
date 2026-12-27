@@ -820,6 +820,222 @@ buildRows("rows2", "b");
 render();
 </script>
 
+<section class="tri" style="margin:28px 0 0;padding:18px;border:1px solid #33333b;border-radius:12px;background:#1c1c21;color:#e8e8ec;font:14px/1.6 system-ui,sans-serif">
+  <h3 style="margin:0 0 4px;font-size:17px;color:#8bb9f8">triad spinner — custom gaps, both wheels</h3>
+  <p style="margin:0 0 12px;color:#9c9ca8;font-size:13px">Three arms on a wheel. Type gaps on either wheel — they solve for each other. Left wheel places by HSL hue, right wheel shows where those same paints really sit (OKLCH hue).</p>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <div>
+      <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">HSL gaps</div>
+      <div style="display:flex;gap:8px">
+        <label style="font-size:12px;color:#9c9ca8">gap 1
+          <input type="number" id="triGap1" value="120" min="1" max="358" step="0.5" style="width:76px;display:block">
+        </label>
+        <label style="font-size:12px;color:#9c9ca8">gap 2
+          <input type="number" id="triGap2" value="120" min="1" max="358" step="0.5" style="width:76px;display:block">
+        </label>
+      </div>
+    </div>
+    <div>
+      <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">OKLCH gaps (true perception)</div>
+      <div style="display:flex;gap:8px">
+        <label style="font-size:12px;color:#9c9ca8">gap 1
+          <input type="number" id="triOk1" value="120" min="1" max="358" step="0.5" style="width:76px;display:block">
+        </label>
+        <label style="font-size:12px;color:#9c9ca8">gap 2
+          <input type="number" id="triOk2" value="120" min="1" max="358" step="0.5" style="width:76px;display:block">
+        </label>
+      </div>
+    </div>
+    <div style="flex:1;min-width:200px">
+      <label style="display:block;color:#9c9ca8">spin <span id="triSpinVal" style="font-family:monospace">0°</span></label>
+      <input type="range" id="triSpin" min="0" max="360" step="1" value="0" style="width:100%">
+    </div>
+    <div id="triErr" style="color:#ff8a8a;font-family:monospace;font-size:12px;max-width:180px"></div>
+  </div>
+  <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px">
+    <div style="text-align:center">
+      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">HSL wheel</div>
+      <div style="position:relative;width:200px;height:200px">
+        <div id="triWheelHsl" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
+        <svg id="triSvgHsl" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">OKLCH wheel</div>
+      <div style="position:relative;width:200px;height:200px">
+        <div id="triWheelOk" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
+        <svg id="triSvgOk" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
+      </div>
+    </div>
+    <div id="triInfo" style="max-width:280px;color:#9c9ca8;font-family:monospace;font-size:11px;align-self:center"></div>
+  </div>
+</section>
+<script>
+// triad spinner — self-contained; HSL and OKLCH gaps solve for each other
+(function () {
+  function hexToRgb(hex) {
+    var h = hex.replace("#", "");
+    return [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
+  }
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(function (v) {
+      return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
+    }).join("").toUpperCase();
+  }
+  function hslToHex(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; };
+    var a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(Math.min(k(n) - 3, 9 - k(n)), 1)); };
+    return rgbToHex(255 * f(0), 255 * f(8), 255 * f(4));
+  }
+  function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function lin(c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+  function okHueOfRgb(rgb) {
+    var R = srgbToLinear(rgb[0] / 255), G = srgbToLinear(rgb[1] / 255), B = srgbToLinear(rgb[2] / 255);
+    var l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    var m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    var s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    var A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+    var Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    var H = Math.atan2(Bb, A) * 180 / Math.PI;
+    return H < 0 ? H + 360 : H;
+  }
+  function okHueOfHex(hex) { return okHueOfRgb(hexToRgb(hex)); }
+  function wrap360(x) { return ((x % 360) + 360) % 360; }
+  function shortDiff(a, b) { return wrap360(b - a + 180) - 180; }
+
+  // hue map: HSL hue -> OKLCH hue for our sampling paint (S75 L55)
+  var STEPS = 720, curve = [], mono = true;
+  (function buildCurve() {
+    var prev = 0;
+    for (var i = 0; i <= STEPS; i++) {
+      var hh = i * 360 / STEPS;
+      var oh = okHueOfHex(hslToHex(hh, 75, 55));
+      if (i === 0) prev = oh;
+      else {
+        var step = oh - prev;
+        if (step > 180) step -= 360;
+        if (step < -180) step += 360;
+        if (step < -0.0001) mono = false;
+        prev = oh;
+        curve[i] = curve[i - 1] + step;
+      }
+      if (i === 0) curve[0] = oh;
+    }
+  })();
+  function invOk(target) {
+    // HSL hue whose paint lands at OKLCH hue target
+    var t = target;
+    var base = curve[0];
+    t = t - 360 * Math.floor((t - base) / 360);
+    if (t > curve[STEPS]) t = curve[STEPS];
+    if (t < curve[0]) t = curve[0];
+    for (var i = 0; i < STEPS; i++) {
+      if (curve[i + 1] >= t) {
+        var span = curve[i + 1] - curve[i];
+        var frac = span === 0 ? 0 : (t - curve[i]) / span;
+        return (i + frac) * 360 / STEPS;
+      }
+    }
+    return 0;
+  }
+  function wheelPos(hue, r) {
+    var t = hue * Math.PI / 180;
+    return { x: 100 + r * Math.sin(t), y: 100 - r * Math.cos(t) };
+  }
+  function okHexAt(h) {
+    var C = 0.12, L = 0.72;
+    var a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+    var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    var m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    var s = Math.pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
+    return rgbToHex(
+      255 * lin(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      255 * lin(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      255 * lin(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    );
+  }
+  function wheelBg(kind) {
+    var stops = [];
+    for (var i = 0; i < 36; i++) {
+      var h = i * 10;
+      stops.push((kind === "hsl" ? "hsl(" + h + " 70% 55%)" : okHexAt(h)) + " " + h + "deg " + (h + 10) + "deg");
+    }
+    return "conic-gradient(" + stops.join(",") + ")";
+  }
+  var el = function (id) { return document.getElementById(id); };
+  function drawWheel(svgId, pts) {
+    var r = 78, out = "";
+    for (var i = 0; i < 3; i++) {
+      var p1 = wheelPos(pts[i].hue, r), p2 = wheelPos(pts[(i + 1) % 3].hue, r);
+      out += '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>';
+    }
+    pts.forEach(function (p) {
+      var w = wheelPos(p.hue, r);
+      out += '<circle cx="' + w.x.toFixed(1) + '" cy="' + w.y.toFixed(1) + '" r="7" fill="' + p.hex + '" stroke="#ffffff" stroke-width="2"/>';
+    });
+    document.getElementById(svgId).innerHTML = out;
+  }
+  var suppress = false;
+  function setVal(id, v) { suppress = true; el(id).value = v; suppress = false; }
+  function paint(fromOk) {
+    var spin = +el("triSpin").value;
+    el("triSpinVal").textContent = spin + "°";
+    var hslHues, okG1 = +el("triOk1").value, okG2 = +el("triOk2").value;
+    if (fromOk) {
+      if (!(okG1 > 0 && okG2 > 0 && 360 - okG1 - okG2 > 0)) {
+        el("triErr").textContent = "OKLCH gaps must be positive and sum under 360";
+        return;
+      }
+      el("triErr").textContent = "";
+      var o1 = okHueOfHex(hslToHex(spin, 75, 55));
+      var o2 = o1 + okG1, o3 = o2 + okG2;
+      hslHues = [invOk(o1), invOk(o2), invOk(o3)];
+      setVal("triGap1", shortDiff(hslHues[0], hslHues[1]).toFixed(1));
+      setVal("triGap2", shortDiff(hslHues[1], hslHues[2]).toFixed(1));
+    } else {
+      var g1 = +el("triGap1").value, g2 = +el("triGap2").value;
+      if (!(g1 > 0 && g2 > 0 && 360 - g1 - g2 > 0)) {
+        el("triErr").textContent = "HSL gaps must be positive and sum under 360";
+        return;
+      }
+      el("triErr").textContent = "";
+      hslHues = [spin, wrap360(spin + g1), wrap360(spin + g1 + g2)];
+      var colors0 = hslHues.map(function (h) { return hslToHex(h, 75, 55); });
+      var okH0 = colors0.map(okHueOfHex);
+      setVal("triOk1", shortDiff(okH0[0], okH0[1]).toFixed(1));
+      setVal("triOk2", shortDiff(okH0[1], okH0[2]).toFixed(1));
+    }
+    var colors = hslHues.map(function (h) { return hslToHex(wrap360(h), 75, 55); });
+    var okHues = colors.map(okHueOfHex);
+    drawWheel("triSvgHsl", colors.map(function (hex, i) {
+      return { hue: wrap360(hslHues[i]), hex: hex };
+    }));
+    drawWheel("triSvgOk", colors.map(function (hex, i) {
+      return { hue: okHues[i], hex: hex };
+    }));
+    var lines = colors.map(function (hex, i) {
+      return hex + "  HSL H" + wrap360(hslHues[i]).toFixed(1) + "  OKLCH H" + okHues[i].toFixed(1);
+    });
+    lines.push("");
+    lines.push("gaps on HSL wheel: " + shortDiff(hslHues[0], hslHues[1]).toFixed(1) + " / " + shortDiff(hslHues[1], hslHues[2]).toFixed(1) + " / " + shortDiff(hslHues[2], hslHues[0]).toFixed(1));
+    lines.push("gaps on OKLCH wheel: " + shortDiff(okHues[0], okHues[1]).toFixed(1) + " / " + shortDiff(okHues[1], okHues[2]).toFixed(1) + " / " + shortDiff(okHues[2], okHues[0]).toFixed(1));
+    if (!mono) lines.push("(hue map not monotonic — solver approximate)");
+    el("triInfo").innerHTML = lines.join("<br>");
+  }
+  ["triGap1", "triGap2"].forEach(function (id) {
+    el(id).addEventListener("input", function () { if (!suppress) paint(false); });
+  });
+  ["triOk1", "triOk2"].forEach(function (id) {
+    el(id).addEventListener("input", function () { if (!suppress) paint(true); });
+  });
+  el("triSpin").addEventListener("input", function () { paint(false); });
+  el("triWheelHsl").style.background = wheelBg("hsl");
+  el("triWheelOk").style.background = wheelBg("ok");
+  paint(false);
+})();
+</script>
 <section class="gld" style="margin:28px 0 0;padding:18px;border:1px solid #33333b;border-radius:12px;background:#1c1c21;color:#e8e8ec;font:14px/1.6 system-ui,sans-serif">
   <h3 style="margin:0 0 4px;font-size:17px;color:#8bb9f8">golden ratio playground — HSL wheel vs OKLCH wheel</h3>
   <p style="margin:0 0 12px;color:#9c9ca8;font-size:13px">Same law, two wheels. Pick two voices, place the golden point on each wheel, and see where the wheels disagree.</p>
@@ -1077,166 +1293,6 @@ render();
 })();
 </script>
 
-<section class="tri" style="margin:28px 0 0;padding:18px;border:1px solid #33333b;border-radius:12px;background:#1c1c21;color:#e8e8ec;font:14px/1.6 system-ui,sans-serif">
-  <h3 style="margin:0 0 4px;font-size:17px;color:#8bb9f8">triad spinner — custom gaps, both wheels</h3>
-  <p style="margin:0 0 12px;color:#9c9ca8;font-size:13px">Three arms on a wheel. Type the two gaps between them (the third fills the rest) and spin. Left wheel places them by HSL hue, right wheel shows where those same paints really sit (OKLCH hue).</p>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
-    <label style="font-size:12px;color:#9c9ca8">gap 1 (°)
-      <input type="number" id="triGap1" value="120" min="1" max="358" step="0.5" style="width:80px;display:block">
-    </label>
-    <label style="font-size:12px;color:#9c9ca8">gap 2 (°)
-      <input type="number" id="triGap2" value="120" min="1" max="358" step="0.5" style="width:80px;display:block">
-    </label>
-    <div style="flex:1;min-width:220px">
-      <label style="display:block;color:#9c9ca8">spin <span id="triSpinVal" style="font-family:monospace">0°</span></label>
-      <input type="range" id="triSpin" min="0" max="360" step="1" value="0" style="width:100%">
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button data-tri="120,120">even 120/120/120</button>
-        <button data-tri="137,138">137/138</button>
-        <button data-tri="85,140">85/140</button>
-        <button data-tri="180,90">180/90</button>
-      </div>
-    </div>
-    <div id="triErr" style="color:#ff8a8a;font-family:monospace;font-size:12px;max-width:180px"></div>
-  </div>
-  <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:16px">
-    <div style="text-align:center">
-      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">HSL wheel — gaps exactly as typed</div>
-      <div style="position:relative;width:200px;height:200px">
-        <div id="triWheelHsl" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
-        <svg id="triSvgHsl" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
-      </div>
-    </div>
-    <div style="text-align:center">
-      <div style="color:#9c9ca8;font-size:12px;margin-bottom:6px">OKLCH wheel — same paints, true positions</div>
-      <div style="position:relative;width:200px;height:200px">
-        <div id="triWheelOk" style="position:absolute;inset:0;border-radius:50%;border:1px solid #33333b"></div>
-        <svg id="triSvgOk" viewBox="0 0 200 200" style="position:absolute;inset:0;width:200px;height:200px"></svg>
-      </div>
-    </div>
-    <div id="triInfo" style="max-width:260px;color:#9c9ca8;font-family:monospace;font-size:11px;align-self:center"></div>
-  </div>
-</section>
-<script>
-// triad spinner — self-contained
-(function () {
-  function hexToRgb(hex) {
-    var h = hex.replace("#", "");
-    return [0, 2, 4].map(function (i) { return parseInt(h.slice(i, i + 2), 16); });
-  }
-  function rgbToHex(r, g, b) {
-    return "#" + [r, g, b].map(function (v) {
-      return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0");
-    }).join("").toUpperCase();
-  }
-  function hslToHex(h, s, l) {
-    s /= 100; l /= 100;
-    var k = function (n) { return (n + h / 30) % 12; };
-    var a = s * Math.min(l, 1 - l);
-    var f = function (n) { return l - a * Math.max(-1, Math.min(Math.min(k(n) - 3, 9 - k(n)), 1)); };
-    return rgbToHex(255 * f(0), 255 * f(8), 255 * f(4));
-  }
-  function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-  function hexToOklchHue(hex) {
-    var rgb = hexToRgb(hex);
-    var R = srgbToLinear(rgb[0] / 255), G = srgbToLinear(rgb[1] / 255), B = srgbToLinear(rgb[2] / 255);
-    var l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-    var m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-    var s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-    var A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
-    var Bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-    var H = Math.atan2(Bb, A) * 180 / Math.PI;
-    return H < 0 ? H + 360 : H;
-  }
-  function wheelPos(hue, r) {
-    var t = hue * Math.PI / 180;
-    return { x: 100 + r * Math.sin(t), y: 100 - r * Math.cos(t) };
-  }
-  function wheelBg(kind) {
-    var stops = [];
-    for (var i = 0; i < 36; i++) {
-      var h = i * 10;
-      stops.push((kind === "hsl" ? "hsl(" + h + " 70% 55%)" : "") + " " + h + "deg " + (h + 10) + "deg");
-    }
-    return "conic-gradient(" + stops.join(",") + ")";
-  }
-  function wheelBgOk() {
-    var stops = [];
-    for (var i = 0; i < 36; i++) {
-      var h = i * 10;
-      stops.push(okHexAt(h) + " " + h + "deg " + (h + 10) + "deg");
-    }
-    return "conic-gradient(" + stops.join(",") + ")";
-  }
-  function okHexAt(h) {
-    // fixed L/C sample color at hue h (same recipe as the golden tool's wheel)
-    var C = 0.12, L = 0.72;
-    var a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
-    var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
-    var m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
-    var s = Math.pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
-    return rgbToHex(
-      255 * lin(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-      255 * lin(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-      255 * lin(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
-    );
-  }
-  function lin(c) { return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
-  var el = function (id) { return document.getElementById(id); };
-  function drawWheel(svgId, pts) {
-    var r = 78, out = "";
-    for (var i = 0; i < 3; i++) {
-      var p1 = wheelPos(pts[i].hue, r), p2 = wheelPos(pts[(i + 1) % 3].hue, r);
-      out += '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>';
-    }
-    pts.forEach(function (p) {
-      var w = wheelPos(p.hue, r);
-      out += '<circle cx="' + w.x.toFixed(1) + '" cy="' + w.y.toFixed(1) + '" r="7" fill="' + p.hex + '" stroke="#ffffff" stroke-width="2"/>';
-    });
-    document.getElementById(svgId).innerHTML = out;
-  }
-  function paint() {
-    var g1 = +el("triGap1").value, g2 = +el("triGap2").value;
-    var spin = +el("triSpin").value;
-    el("triSpinVal").textContent = spin + "°";
-    var g3 = 360 - g1 - g2;
-    if (!(g1 > 0 && g2 > 0 && g3 > 0)) {
-      el("triErr").textContent = "gaps must be positive and add to under 360 (third gap = " + g3.toFixed(1) + "°)";
-      return;
-    }
-    el("triErr").textContent = "";
-    var hs = [spin, spin + g1, spin + g1 + g2];
-    var colors = hs.map(function (h) { return hslToHex(((h % 360) + 360) % 360, 75, 55); });
-    var okHues = colors.map(hexToOklchHue);
-    drawWheel("triSvgHsl", colors.map(function (hex, i) {
-      return { hue: ((hs[i] % 360) + 360) % 360, hex: hex };
-    }));
-    drawWheel("triSvgOk", colors.map(function (hex, i) {
-      return { hue: okHues[i], hex: hex };
-    }));
-    var lines = colors.map(function (hex, i) {
-      return hex + "  HSL H" + (Math.round(((hs[i] % 360) + 360) % 360)) + "  OKLCH H" + okHues[i].toFixed(1);
-    });
-    lines.push("");
-    lines.push("gaps on HSL wheel: " + g1 + " / " + g2 + " / " + g3.toFixed(1));
-    lines.push("gaps on OKLCH wheel: " + ((okHues[1] - okHues[0] + 360) % 360).toFixed(1) + " / " + ((okHues[2] - okHues[1] + 360) % 360).toFixed(1) + " / " + ((okHues[0] - okHues[2] + 360) % 360).toFixed(1));
-    el("triInfo").innerHTML = lines.join("<br>");
-  }
-  ["triGap1", "triGap2", "triSpin"].forEach(function (id) {
-    el(id).addEventListener("input", paint);
-  });
-  Array.prototype.slice.call(document.querySelectorAll("[data-tri]")).forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var v = btn.getAttribute("data-tri").split(",");
-      el("triGap1").value = v[0];
-      el("triGap2").value = v[1];
-      paint();
-    });
-  });
-  el("triWheelHsl").style.background = wheelBg("hsl");
-  el("triWheelOk").style.background = wheelBgOk();
-  paint();
-})();
-</script>
+
 </body>
 </html>
