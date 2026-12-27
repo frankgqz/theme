@@ -61,7 +61,7 @@ export const PALETTES: Record<Theme, Palette> = {
   // lightened in the second pass — L22/76/42)
   onigiri: {
     label: 'onigiri — mono',
-    bg: '#FFFFFF', panel: '#E3E2E4', text: '#353536', subtext: '#58505E',
+    bg: '#FFFFFF', panel: '#F2F2F3', text: '#353536', subtext: '#58505E',
     accent: '#C2BFC5', accent2: '#78757A', sparkle: '#8F7D9B',
   },
 }
