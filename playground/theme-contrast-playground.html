@@ -859,9 +859,15 @@ render();
     </div>
     <div style="flex:1;min-width:200px">
       <label style="display:block;color:#9c9ca8">spin <span id="triSpinVal" style="font-family:monospace">0°</span></label>
-      <input type="range" id="triSpin" min="0" max="360" step="1" value="0" style="width:100%">
+      <input type="range" id="triSpin" min="0" max="360" step="0.1" value="0" style="width:100%">
       <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:#9c9ca8;cursor:pointer">
         <input type="checkbox" id="triLockOk"> spin keeps OKLCH gaps (spin in OKLCH)
+      </label>
+    </div>
+    <div>
+      <div style="color:#9c9ca8;font-size:11px;margin-bottom:4px">anchor (arm 1)</div>
+      <label style="font-size:12px;color:#9c9ca8">H° OKLCH
+        <input type="number" id="triAnchorH" value="0" step="0.1" style="width:82px;display:block">
       </label>
     </div>
     <div id="triErr" style="color:#ff8a8a;font-family:monospace;font-size:12px;max-width:180px"></div>
@@ -1040,6 +1046,7 @@ render();
     }
     var colors = hslHues.map(function (h) { return hslToHex(wrap360(h), paintS(), paintL()); });
     var okHues = colors.map(okHueOfHex);
+    if (document.activeElement !== el("triAnchorH")) setVal("triAnchorH", okHues[0].toFixed(1));
     drawWheel("triSvgHsl", colors.map(function (hex, i) {
       return { hue: wrap360(hslHues[i]), hex: hex };
     }));
@@ -1062,6 +1069,14 @@ render();
     el(id).addEventListener("input", function () { if (!suppress) paint(true); });
   });
   el("triSpin").addEventListener("input", function () { paint(false); });
+  el("triAnchorH").addEventListener("input", function () {
+    if (suppress) return;
+    var t = +el("triAnchorH").value;
+    if (!isFinite(t)) return;
+    var h = ((t % 360) + 360) % 360;
+    el("triSpin").value = el("triLockOk").checked ? h : invOk(h);
+    paint(el("triLockOk").checked);
+  });
   el("triLockOk").addEventListener("change", function () { paint(el("triLockOk").checked); });
   el("triWheelHsl").style.background = wheelBg("hsl");
   el("triWheelOk").style.background = wheelBg("ok");
