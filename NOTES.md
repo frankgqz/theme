@@ -1,14 +1,61 @@
 # NOTES.md — theme working notes
 
-Agent working state for the theme repo — the AGENTS.md router orders this
-file loaded before acting. Daily edits are free here (no approval gate);
-Frank's law and preferences live in AGENTS.md.
+Agent working state for the theme repo — AGENTS.md routes here. Edit
+freely, no approval gate. The router holds Frank's standing rules compact;
+this file holds the detail, the stories, and the tuning state behind them.
+
+## Project identity
+Source of truth for the shared theme. Repo: github.com/frankgqz/theme ·
+dev copy: \Code\craft\theme. Consumers: pickleball (curl-sync via
+postinstall — Turbopack can't import CSS from git-hosted npm packages)
+and gqz (npm package @gqz/theme, lockfile-pinned → update ritual
+`npm update @gqz/theme` + push).
+
+## Architecture (tiered palette)
+- Tier 1 = 7 primitives per theme in `theme.ts` (`bg, surface, text, muted,
+  accent, accent2, sparkle`) — the ONLY typed colors. `make()` derives every
+  semantic field (buttons = accent→accent2 gradient, glow from sparkle,
+  shadows from bg).
+- Tier 2 in `theme.css`: `--c1..--c7` primitives → `--theme-*` semantics
+  derived via `color-mix`, incl. `--theme-accent-soft`/`--theme-accent-strong`
+  (the -300 / -700 shade family).
+
+## Themes & lineage
+- Themes (2026-12-25 palette v2; 12-26/27 revisions): wood 🍂 autumn ·
+  night 🌙 metal (JetBrains Mono, sharp 6–8px radius) · bubble 🫧 pastel
+  (round 20–24px) · cafe 🍵 matcha & pastry (Bellota, 12–16px) ·
+  onigiri 🍙 mono (Source Sans 3). Radius is per-theme mood.
+- Key lineage: matcha→onsen→resort→hotsprings→cafe (latest rename
+  2026-12-27 — was hotsprings, Frank's coin with 🍵). LEGACY maps carry
+  the full chain in every copy (matcha/onsen/resort/hotsprings→cafe);
+  theme.css keeps alias selectors.
+
+## Secondary-panel fill (tuning state)
+- ~ (Frank 2026-12-27, supersedes 12-26 accent+panel): current PREFERENCE,
+  not law — `--theme-muted-bg`/`--theme-hover-bg` = hue-borrow from subtext
+  (carrier `oklch(from var(--theme-subtext) 100% 0.05 h)`) into panel at
+  10%/40% ("let's try changing to these settings for now"). May move;
+  dials = carrier C/L + mix %.
+
+## Label law (detail)
+- v2 (Frank 2026-12-26): a filled button's label is ALWAYS text or bg —
+  argmax contrast against the fill (theme.ts `labelOnFill`, mirrored as
+  `--theme-on-accent`). White/black are retired entirely ("there should
+  only be text or bg in the button color, not white and black anymore") —
+  even a sub-4.5 pick stays on-theme.
+
+## Turbopack fonts (detail)
+- VERIFIED 2026-10-12: Turbopack STRIPS external `@import` from bundled CSS
+  (pickleball's built bundle had zero trace of fonts.googleapis — every
+  theme font silently fell back; Klee One's fallback reads as slanted bold).
+  Vite keeps it (gqz was fine). Turbopack consumers must load the same URL
+  as a `<link>` in the layout head — pickleball's `app/layout.tsx` does.
 
 ## Consumers
-- pickleball: curl-sync via postinstall (Turbopack can't import CSS from
-  git-hosted npm packages). Any npm install picks theme changes up.
-- gqz: npm package @gqz/theme, lockfile-pinned — update ritual
-  `npm update @gqz/theme` + push. Verify with `npm run build` there.
+- pickleball: curl-sync via postinstall. Any npm install picks theme
+  changes up.
+- gqz: lockfile-pinned — update ritual `npm update @gqz/theme` + push.
+  Verify with `npm run build` there.
 
 ## Cookie pattern
 - Cookie `gqz-theme` (name stable); values renamed dark→night / sky→bubble
