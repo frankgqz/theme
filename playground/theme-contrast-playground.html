@@ -831,13 +831,13 @@ render();
           <input type="number" id="triAnchorHsl" value="0" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 1
-          <input type="number" id="triGap1" value="120" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triGap1" value="120" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 2
-          <input type="number" id="triGap2" value="120" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triGap2" value="120" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 3
-          <input type="number" id="triGap3" value="60" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triGap3" value="60" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
       </div>
     </div>
@@ -848,13 +848,13 @@ render();
           <input type="number" id="triAnchorOk" value="26.2" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 1
-          <input type="number" id="triOk1" value="120" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triOk1" value="120" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 2
-          <input type="number" id="triOk2" value="120" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triOk2" value="120" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
         <label style="font-size:12px;color:#9c9ca8">gap 3
-          <input type="number" id="triOk3" value="60" min="1" max="358" step="0.5" style="width:70px;display:block">
+          <input type="number" id="triOk3" value="60" min="0" max="358" step="0.5" style="width:70px;display:block">
         </label>
       </div>
     </div>
@@ -1062,8 +1062,8 @@ render();
   }
   function solveHsl(base) {
     var g1 = +el("triGap1").value, g2 = +el("triGap2").value, g3 = +el("triGap3").value;
-    if (!(g1 > 0 && g2 > 0 && g3 > 0 && 360 - g1 - g2 - g3 > 0)) {
-      el("triErr").textContent = "HSL gaps must be positive and sum under 360";
+    if (!(g1 >= 0 && g2 >= 0 && g3 >= 0 && 360 - g1 - g2 - g3 > 0)) {
+      el("triErr").textContent = "HSL gaps must be 0 or more and sum under 360";
       return;
     }
     el("triErr").textContent = "";
@@ -1071,8 +1071,8 @@ render();
   }
   function solveOk(base) {
     var g1 = +el("triOk1").value, g2 = +el("triOk2").value, g3 = +el("triOk3").value;
-    if (!(g1 > 0 && g2 > 0 && g3 > 0 && 360 - g1 - g2 - g3 > 0)) {
-      el("triErr").textContent = "OKLCH gaps must be positive and sum under 360";
+    if (!(g1 >= 0 && g2 >= 0 && g3 >= 0 && 360 - g1 - g2 - g3 > 0)) {
+      el("triErr").textContent = "OKLCH gaps must be 0 or more and sum under 360";
       return;
     }
     el("triErr").textContent = "";
