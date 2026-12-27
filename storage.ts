@@ -2,10 +2,10 @@ import type { Theme } from './theme'
 
 export const STORAGE_KEY = 'gqz-theme'
 
-const VALID_THEMES: Theme[] = ['wood', 'night', 'bubble', 'hotsprings', 'onigiri']
+const VALID_THEMES: Theme[] = ['wood', 'night', 'bubble', 'cafe', 'onigiri']
 
 // legacy cookie values from before the rename
-const LEGACY: Record<string, Theme> = { dark: 'night', sky: 'bubble', matcha: 'hotsprings', onsen: 'hotsprings', resort: 'hotsprings', ink: 'onigiri' }
+const LEGACY: Record<string, Theme> = { dark: 'night', sky: 'bubble', matcha: 'cafe', onsen: 'cafe', resort: 'cafe', hotsprings: 'cafe', ink: 'onigiri' }
 
 export function getStoredTheme(): Theme | null {
   if (typeof document === 'undefined') return null

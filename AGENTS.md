@@ -14,13 +14,14 @@ package `@gqz/theme`, lockfile-pinned → update ritual `npm update @gqz/theme`
 - ! Tier 2 in `theme.css`: `--c1..--c7` primitives → `--theme-*` semantics
   derived via `color-mix`, incl. `--theme-accent-soft`/`--theme-accent-strong`
   (the -300 / -700 shade family).
-- ! Themes (2026-12-25 palette v2; 12-26 revisions): wood 🍂 autumn ·
+- ! Themes (2026-12-25 palette v2; 12-26/27 revisions): wood 🍂 autumn ·
   night 🌙 metal (JetBrains Mono, sharp 6–8px radius) · bubble 🫧 pastel
-  (round 20–24px) · hotsprings ♨️ spring green/periwinkle/salmon (Bellota,
-  12–16px) · onigiri 🍙 mono (Source Sans 3). Radius is per-theme mood.
-  Key lineage: matcha→onsen→resort→hotsprings (latest rename 2026-12-26,
-  palette revision with it). LEGACY maps carry the full chain in every
-  copy (matcha/onsen/resort→hotsprings); theme.css keeps alias selectors.
+  (round 20–24px) · cafe 🍵 matcha & pastry (Bellota, 12–16px) ·
+  onigiri 🍙 mono (Source Sans 3). Radius is per-theme mood.
+  Key lineage: matcha→onsen→resort→hotsprings→cafe (latest rename
+  2026-12-27 — was hotsprings, Frank's coin with 🍵). LEGACY maps carry
+  the full chain in every copy (matcha/onsen/resort/hotsprings→cafe);
+  theme.css keeps alias selectors.
 - ~ Secondary-panel fill (Frank 2026-12-26): current PREFERENCE, not law —
   `--theme-muted-bg`/`--theme-hover-bg` = accent into panel (12%/22%),
   no subtext ("better with mix of accent and panel not subtext"). May

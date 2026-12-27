@@ -1,4 +1,4 @@
-export type Theme = 'wood' | 'night' | 'bubble' | 'hotsprings' | 'onigiri'
+export type Theme = 'wood' | 'night' | 'bubble' | 'cafe' | 'onigiri'
 
 // ============================================
 // Tier 1 — PRIMITIVES: the only typed colors.
@@ -49,11 +49,11 @@ export const PALETTES: Record<Theme, Palette> = {
     bg: '#EDF7FD', panel: '#FFFFFF', text: '#2C3C44', subtext: '#3B6378',
     accent: '#65C6F6', accent2: '#F88BA5', sparkle: '#584DCB',
   },
-  // hotsprings — spring green, periwinkle & salmon (Frank 2026-12-26:
+  // cafe — matcha & pastry (was hotsprings; Frank rename 2026-12-27; palette note 2026-12-26:
   // renamed from resort + palette revision; sparkle moved green -> orchid
   // violet H282 = the 0.382 point of the accent gap; tiny dial touches)
-  hotsprings: {
-    label: 'hotsprings — spring green, periwinkle & salmon',
+  cafe: {
+    label: 'cafe — matcha & pastry',
     bg: '#DFE7E4', panel: '#FFFFFF', text: '#2A4137', subtext: '#39745C',
     accent: '#F09B93', accent2: '#BC93F0', sparkle: '#4DB2CB',
   },
@@ -349,9 +349,9 @@ export const themes: Record<Theme, ThemeColors> = {
   }),
 
   // HOTSPRINGS — spring green, periwinkle, salmon (Frank 2026-12-26:
-  // resort renamed hotsprings + palette revision; onsen lineage)
-  hotsprings: make({
-    primitives: PALETTES.hotsprings,
+  // hotsprings renamed cafe (Frank 2026-12-27); resort/onsen/matcha lineage)
+  cafe: make({
+    primitives: PALETTES.cafe,
     // spray derives from the palette (periwinkle / salmon / orchid
     // voices)
     fontFamily: BELLOTA,
@@ -387,4 +387,4 @@ export const themes: Record<Theme, ThemeColors> = {
   }),
 }
 
-export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'hotsprings', 'onigiri']
+export const themeOrder: Theme[] = ['wood', 'night', 'bubble', 'cafe', 'onigiri']
