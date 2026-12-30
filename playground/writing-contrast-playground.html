@@ -65,9 +65,10 @@
 
 <div class="row-pick">
   <select id="palPick"></select>
-  <button id="resetBtn">reset this theme</button>
+  <button id="resetBtn">reset &larr; source/index.html</button>
   <button id="copyBtn">copy palette as TSV (sheet-ready)</button>
   <span class="mini" id="copyNote"></span>
+  <span class="mini" id="prov"></span>
 </div>
 
 <table id="grid">
@@ -99,7 +100,9 @@ gamma: c&le;0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4 &nbsp;·&nbsp;
 luminance = 0.2126&gamma;R + 0.7152&gamma;G + 0.0722&gamma;B &nbsp;·&nbsp;
 contrast = (L1+.05)/(L2+.05)<br>
 targets (his ladder): text 6 · structural (heading/dash/bold) 5.75 · accents (todo/ref/quest/link) 4.75 · comment 4 — delta &lt; 0.5 = "stop when small" · the comment tier is his deliberate sub-AA slot<br>
-values read from craft/writing/source/index.html 2026-12-16 — the model sheet's dials are MASTER; if a dial moved there after this file was seeded, the sheet wins
+values pull live from craft/writing/source/index.html at load (the source
+label shows which won) — the embedded mirror is the blessed set
+2026-12-30; the model sheet's dials are MASTER for design passes
 </p>
 
 <script>
@@ -154,24 +157,80 @@ const PALETTES = {
     link: "#66AACC", dash: "#DAB80B", todo: "#F68B55", ref: "#D1949E",
     quest: "#B093EC" } },
   light: { label: "light (body.light) — warm cream", colors: {
-    bg: "#F5F1E0", panel: "#FAF7EC", line: "#D9D3C0", edge: "#B9B3A0",
-    text: "#575757", comment: "#9A9A9A", heading: "#416100", bold: "#0B6052",
-    link: "#246B8F", dash: "#6B5900", todo: "#A54312", ref: "#924F5A",
-    quest: "#7150B4" } },
+    bg: "#F5F1E0", panel: "#FAF6EB", line: "#D9D3BF", edge: "#BAB4A1",
+    text: "#575757", comment: "#999999", heading: "#384D0F", bold: "#31635B",
+    link: "#276786", dash: "#5A4E11", todo: "#A43D0A", ref: "#904753",
+    quest: "#6A4FA1" } },
 };
 const ROLES = ["bg", "panel", "line", "edge", "text", "comment", "heading",
   "bold", "link", "dash", "todo", "ref", "quest"];
 const TARGETS = { text: 6, heading: 5.75, dash: 5.75, bold: 5.75,
   todo: 4.75, ref: 4.75, quest: 4.75, link: 4.75, comment: 4 };
 
+let LIVE = null;
+function palColors(pal) {
+  return (LIVE && LIVE[pal]) || (PALETTES[pal] ? PALETTES[pal].colors : null);
+}
 function seed(pal) {
   const out = {};
+  const cols = palColors(pal);
   for (const r of ROLES) {
-    const rgb = parseHex(PALETTES[pal].colors[r]);
+    const rgb = parseHex(cols[r]);
     const [h, s, l] = rgbToHsl(rgb[0], rgb[1], rgb[2]);
     out[r] = { h: Math.round(h), s: Math.round(s), l: Math.round(l) };
   }
   return out;
+}
+// live pull from the writing repo (the theme playground's pattern): parse
+// the :root / body.light var blocks of source/index.html at load; the
+// embedded PALETTES above is the mirror when fetch is blocked (file://)
+const VAR2ROLE = { bg: "bg", panel: "panel", line: "line", edge: "edge",
+  text: "text", dim: "comment", heading: "heading", accent: "bold",
+  link: "link", dash: "dash", todo: "todo", ref: "ref", quest: "quest" };
+function parseVarBlock(text, head) {
+  const i = text.indexOf(head);
+  if (i < 0) return null;
+  const j = text.indexOf("}", i);
+  const seg = text.slice(i, j > i ? j : undefined);
+  const cols = {};
+  for (const v of Object.keys(VAR2ROLE)) {
+    const p = seg.indexOf("--" + v + ":");
+    if (p < 0) continue;
+    const h = seg.indexOf("#", p);
+    if (h < 0) continue;
+    let k = h + 1;
+    while (k < seg.length && "0123456789abcdefABCDEF".indexOf(seg.charAt(k)) >= 0) k++;
+    cols[VAR2ROLE[v]] = seg.slice(h, k);
+  }
+  return Object.keys(cols).length === ROLES.length ? cols : null;
+}
+function parseLiveIndex(text) {
+  const out = {};
+  const dark = parseVarBlock(text, ":root {");
+  const light = parseVarBlock(text, "body.light {");
+  if (dark) out.dark = dark;
+  if (light) out.light = light;
+  return out;
+}
+function prov(msg) {
+  const el = document.getElementById("prov");
+  if (el) el.textContent = msg;
+}
+function refreshLive() {
+  if (typeof fetch !== "function") { prov("source: embedded mirror"); return; }
+  try {
+    fetch("../../writing/source/index.html").then(function (res) {
+      return res.ok ? res.text() : "";
+    }).then(function (text) {
+      const parsed = parseLiveIndex(text);
+      if (parsed[cur]) {
+        LIVE = parsed;
+        data = seed(cur);
+        render();
+        prov("source: live source/index.html");
+      } else { prov("source: embedded mirror"); }
+    }).catch(function () { prov("source: embedded mirror"); });
+  } catch (e) { prov("source: embedded mirror"); }
 }
 
 let cur = "dark", data = seed("dark"), focus = "text";
@@ -309,10 +368,13 @@ for (const k of Object.keys(PALETTES)) {
   pick.appendChild(o);
 }
 pick.onchange = () => { cur = pick.value; data = seed(cur); render(); };
-document.getElementById("resetBtn").onclick = () => { data = seed(cur); render(); };
+document.getElementById("resetBtn").onclick = () => {
+  data = seed(cur); render(); refreshLive();
+};
 document.getElementById("copyBtn").onclick = copyTsv;
 buildRows();
 render();
+refreshLive();
 </script>
 </body>
 </html>
